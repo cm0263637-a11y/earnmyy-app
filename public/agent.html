@@ -284,12 +284,43 @@
           <tbody id="usersBody"></tbody>
         </table>
       </div>
+
+      <!-- Account Game History & Play Toggle -->
+      <div class="filter-panel" style="margin-top:18px; flex-direction:column; align-items:stretch;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <strong style="font-size:14px; color:#58a6ff;">Account Game / Order History &amp; Play Control</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="lookupAccount" type="text" placeholder="Search registered account..." style="width:230px;" onkeydown="if(event.key==='Enter') lookupAccountOrders()" />
+            <button class="btn-revise" onclick="lookupAccountOrders()">View Games</button>
+            <button id="lookupToggleBtn" class="btn-sub" disabled onclick="toggleSearchedPlay()">Toggle Play</button>
+          </div>
+        </div>
+        <div id="lookupSummary" class="msg"></div>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Game / Pair</th>
+                <th>Side / Dir</th>
+                <th>Amount</th>
+                <th>Profit</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="lookupOrdersBody">
+              <tr><td colspan="7" style="text-align:center;color:#8b949e;">Search an account to see all played games.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <!-- 2. My data -->
     <div id="tab-mydata" class="tab-panel" style="display:none;">
       <div class="filter-panel">
-        <h3 style="margin:0;">Membership & Amount Statistics</h3>
+        <h3 style="margin:0;">Membership &amp; Amount Statistics</h3>
       </div>
       <div class="stats-grid" id="statsGrid"></div>
     </div>
@@ -321,7 +352,7 @@
     <!-- 4. Payment Orders -->
     <div id="tab-payment" class="tab-panel" style="display:none;">
       <div class="filter-panel">
-        <h3 style="margin:0;">Payment Orders & Balance Logs</h3>
+        <h3 style="margin:0;">Payment Orders &amp; Balance Logs</h3>
       </div>
       <div class="table-wrap">
         <table>
@@ -367,6 +398,7 @@
     let allUsers = [];
     let allLogs = [];
     let editingUser = null;
+    let searchedUser = null;
 
     function headers() {
       return {
@@ -503,6 +535,69 @@
       } catch (e) {
         msg.textContent = 'Failed to load users.';
       }
+    }
+
+    async function lookupAccountOrders() {
+      const q = document.getElementById('lookupAccount').value.trim();
+      const summary = document.getElementById('lookupSummary');
+      const tbody = document.getElementById('lookupOrdersBody');
+      const toggleBtn = document.getElementById('lookupToggleBtn');
+
+      if (!q) {
+        summary.textContent = 'Enter an account name or phone first.';
+        return;
+      }
+
+      summary.textContent = 'Searching account...';
+      try {
+        const res = await fetch('/api/agent/lookup?q=' + encodeURIComponent(q), { headers: headers() });
+        const data = await res.json();
+        if (!res.ok) {
+          searchedUser = null;
+          toggleBtn.disabled = true;
+          summary.textContent = data.error || 'Account not found.';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#8b949e;">No records found.</td></tr>';
+          return;
+        }
+
+        searchedUser = data.user;
+        const canPlay = Boolean(data.user.can_play);
+        toggleBtn.disabled = false;
+        toggleBtn.textContent = canPlay ? 'Freeze Play (ပိတ်မည်)' : 'Enable Play (ဖွင့်မည်)';
+
+        summary.innerHTML = `
+          Account: <strong>${data.user.phone}</strong> |
+          Balance: <strong>${Number(data.user.balance ?? 0).toFixed(2)}</strong> |
+          Play Status: <span class="${canPlay ? 'st-enable' : 'st-freeze'}">${canPlay ? 'Enable (ဆော့လို့ရသည်)' : 'freeze (ပိတ်ထားသည်)'}</span>
+        `;
+
+        const orders = data.orders || [];
+        if (!orders.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#8b949e;">No games played for this account.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = orders.map(o => `
+          <tr>
+            <td>#${o.id}</td>
+            <td>${o.symbol || '-'}</td>
+            <td>${o.side || '-'} (${o.direction || '-'})</td>
+            <td>${o.amount}</td>
+            <td>${o.profit}</td>
+            <td>${o.status}</td>
+            <td>${o.created_at}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        summary.textContent = 'Error loading account games.';
+      }
+    }
+
+    async function toggleSearchedPlay() {
+      if (!searchedUser) return;
+      const nextCanPlay = !Boolean(searchedUser.can_play);
+      await togglePlay(searchedUser.id, nextCanPlay);
+      await lookupAccountOrders();
     }
 
     function renderStats() {
