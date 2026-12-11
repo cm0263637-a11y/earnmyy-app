@@ -40,6 +40,15 @@ db.exec(`
     status TEXT DEFAULT 'pending',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS balance_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    phone TEXT,
+    delta REAL NOT NULL,
+    note TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Safe schema migrations for existing SQLite databases
@@ -304,6 +313,148 @@ app.post('/api/admin/toggle-play', (req, res) => {
     phone: user.phone,
     is_play_blocked: nextBlocked,
     play_enabled: nextBlocked === 0
+  });
+});
+
+// Agent: Get all users (with can_play field for UI compatibility)
+app.get('/api/agent/users', authMiddleware, (req, res) => {
+  const rows = db.prepare(`
+    SELECT id, phone, invite_code, balance, total_earning, today_earning, credit, is_play_blocked, created_at
+    FROM users
+    ORDER BY id DESC
+  `).all();
+
+  const users = rows.map(u => ({
+    ...u,
+    can_play: u.is_play_blocked ? false : true
+  }));
+
+  res.json({ users });
+});
+
+// Agent: Adjust balance (+ or -) by userId or phone + log it
+app.post('/api/agent/adjust-balance', authMiddleware, (req, res) => {
+  const delta = Number(req.body.delta ?? req.body.amount);
+  const note = String(req.body.note || 'Balance revision').trim();
+  const userId = req.body.userId;
+  const phone = String(req.body.phone || '').trim();
+
+  if (!Number.isFinite(delta) || delta === 0) {
+    return res.status(400).json({ error: 'Enter a non-zero amount (+ or -).' });
+  }
+
+  let user = null;
+  if (userId) {
+    user = db.prepare('SELECT id, phone, balance FROM users WHERE id = ?').get(userId);
+  } else if (phone) {
+    user = db.prepare('SELECT id, phone, balance FROM users WHERE phone = ?').get(phone);
+  }
+
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  const currentBal = Number(user.balance) || 0;
+  const nextBal = Number((currentBal + delta).toFixed(2));
+  if (nextBal < 0) {
+    return res.status(400).json({ error: 'Balance cannot be negative' });
+  }
+
+  db.prepare('UPDATE users SET balance = ? WHERE id = ?').run(nextBal, user.id);
+  db.prepare('INSERT INTO balance_logs (user_id, phone, delta, note) VALUES (?, ?, ?, ?)').run(
+    user.id,
+    user.phone,
+    delta,
+    note
+  );
+
+  res.json({
+    message: 'Balance updated successfully',
+    userId: user.id,
+    phone: user.phone,
+    balance: nextBal
+  });
+});
+
+// Agent: Toggle play (canPlay true = enable, false = freeze/block)
+app.post('/api/agent/toggle-play', authMiddleware, (req, res) => {
+  const userId = req.body.userId;
+  const phone = String(req.body.phone || '').trim();
+
+  let user = null;
+  if (userId) {
+    user = db.prepare('SELECT id, phone, is_play_blocked FROM users WHERE id = ?').get(userId);
+  } else if (phone) {
+    user = db.prepare('SELECT id, phone, is_play_blocked FROM users WHERE phone = ?').get(phone);
+  }
+
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  let nextCanPlay;
+  if (typeof req.body.canPlay === 'boolean') {
+    nextCanPlay = req.body.canPlay;
+  } else if (typeof req.body.play_enabled === 'boolean') {
+    nextCanPlay = req.body.play_enabled;
+  } else {
+    nextCanPlay = Boolean(user.is_play_blocked);
+  }
+
+  const nextBlocked = nextCanPlay ? 0 : 1;
+  db.prepare('UPDATE users SET is_play_blocked = ? WHERE id = ?').run(nextBlocked, user.id);
+
+  res.json({
+    message: nextCanPlay ? 'Account play enabled' : 'Account play frozen',
+    userId: user.id,
+    phone: user.phone,
+    can_play: nextCanPlay,
+    is_play_blocked: nextBlocked
+  });
+});
+
+// Agent: Balance logs
+app.get('/api/agent/balance-logs', authMiddleware, (req, res) => {
+  const logs = db.prepare(`
+    SELECT id, user_id, phone, delta, note, created_at
+    FROM balance_logs
+    ORDER BY id DESC
+    LIMIT 200
+  `).all();
+  res.json({ logs: logs || [] });
+});
+
+// Agent: Lookup account + full game/order history
+app.get('/api/agent/lookup', authMiddleware, (req, res) => {
+  const q = String(req.query.q || req.query.phone || '').trim();
+  if (!q) {
+    return res.status(400).json({ error: 'Account/phone query is required' });
+  }
+
+  const user = db.prepare(`
+    SELECT id, phone, invite_code, balance, total_earning, today_earning, credit, is_play_blocked, created_at
+    FROM users
+    WHERE phone = ? OR phone LIKE ? OR CAST(id AS TEXT) = ?
+    LIMIT 1
+  `).get(q, `%${q}%`, q);
+
+  if (!user) {
+    return res.status(404).json({ error: 'Account not found' });
+  }
+
+  const orders = db.prepare(`
+    SELECT id, symbol, side, direction, amount, profit, status, created_at
+    FROM orders
+    WHERE user_id = ?
+    ORDER BY id DESC
+  `).all(user.id);
+
+  res.json({
+    user: {
+      ...user,
+      can_play: user.is_play_blocked ? false : true
+    },
+    orders: orders || []
   });
 });
 
