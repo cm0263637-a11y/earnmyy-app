@@ -413,6 +413,37 @@ app.post('/api/agent/toggle-play', authMiddleware, (req, res) => {
   });
 });
 
+// Agent: Reset user password by userId or phone
+app.post('/api/agent/reset-password', authMiddleware, async (req, res) => {
+  const newPassword = String(req.body.newPassword ?? req.body.password ?? '');
+  const userId = req.body.userId;
+  const phone = String(req.body.phone || req.body.account || '').trim();
+
+  if (!newPassword || newPassword.length < 6) {
+    return res.status(400).json({ error: 'New password must be at least 6 characters' });
+  }
+
+  let user = null;
+  if (userId) {
+    user = db.prepare('SELECT id, phone FROM users WHERE id = ?').get(userId);
+  } else if (phone) {
+    user = db.prepare('SELECT id, phone FROM users WHERE phone = ?').get(phone);
+  }
+
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  const hashed = await bcrypt.hash(newPassword, 10);
+  db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hashed, user.id);
+
+  res.json({
+    message: 'Password updated successfully',
+    userId: user.id,
+    phone: user.phone
+  });
+});
+
 // Agent: Balance logs
 app.get('/api/agent/balance-logs', authMiddleware, (req, res) => {
   const logs = db.prepare(`
