@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee backend</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #070b10;
+      color: #e6edf3;
+    }
+    .topbar {
+      background: #0052cc;
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 17px;
+      font-weight: bold;
+      color: #fff;
+      text-decoration: none;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: #cfe0ff;
+      font-size: 14px;
+      padding: 6px 8px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-tab.active, .nav-tab:hover {
+      color: #fff;
+      border-bottom-color: #fff;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .login-card {
+      max-width: 390px;
+      margin: 65px auto;
+      background: #0e151f;
+      border: 1px solid #243244;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .login-banner {
+      background: #0f766e;
+      color: #fff;
+      text-align: center;
+      padding: 16px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .login-body { padding: 20px; }
+    input, select, button {
+      padding: 9px 11px;
+      border-radius: 4px;
+      border: 1px solid #2b3a4a;
+      background: #141d29;
+      color: #e6edf3;
+      font-size: 13px;
+    }
+    .login-body input {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .btn-green {
+      background: #2ea043;
+      border: 1px solid #3fb950;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-red {
+      background: #8b1e1e;
+      border: 1px solid #b92b2b;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-revise {
+      background: #0969da;
+      border: 1px solid #388bfd;
+      color: #fff;
+      font-size: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .btn-sub {
+      background: #9a6700;
+      border: 1px solid #d29922;
+      color: #fff;
+      font-size: 12px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .filter-panel {
+      background: #0d131c;
+      border: 1px solid #1f2a38;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-label {
+      background: #182230;
+      border: 1px solid #283648;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #b7c6d8;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: #0d131c;
+      border: 1px solid #1f2a38;
+      border-radius: 6px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 6px; }
+    .stat-lbl { font-size: 12px; color: #8b949e; }
+    .table-wrap {
+      background: #0d131c;
+      border: 1px solid #1f2a38;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      background: #121b27;
+      color: #8b949e;
+      font-weight: 600;
+      padding: 11px 10px;
+      border-bottom: 1px solid #223042;
+      text-align: left;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #182230;
+      white-space: nowrap;
+    }
+    .st-enable { color: #3fb950; font-weight: bold; }
+    .st-freeze { color: #f85149; font-weight: bold; }
+    .ops { display: flex; flex-direction: column; gap: 5px; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      justify-content: center;
+      align-items: center;
+      z-index: 60;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: #111824;
+      border: 1px solid #2b3b50;
+      border-radius: 8px;
+      padding: 20px;
+      width: 92%;
+      max-width: 420px;
+    }
+    .msg { font-size: 13px; color: #58a6ff; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="nav-left">
+      <a class="brand" href="#">Employee backend</a>
+      <div id="navTabs" class="nav-tabs" style="display:none;">
+        <button class="nav-tab" onclick="switchTab('mydata', this)">My data</button>
+        <button class="nav-tab active" onclick="switchTab('subordinates', this)">My subordinates</button>
+        <button class="nav-tab" onclick="switchTab('suborders', this)">Sub-orders</button>
+        <button class="nav-tab" onclick="switchTab('payment', this)">Payment Orders</button>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span id="agentHello"></span>
+      <button id="logoutBtn" class="btn-red" style="display:none; padding:6px 12px;" onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="loginView" class="login-card">
+    <div class="login-banner">Employee Login</div>
+    <div class="login-body">
+      <input id="loginAccount" type="text" placeholder="Agent / Employee Account" />
+      <input id="loginPassword" type="password" placeholder="Password" />
+      <button class="btn-red" style="width:100%;" onclick="loginAgent()">Sure</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- Main Backend -->
+  <div id="appView" class="container" style="display:none;">
+
+    <!-- 1. My subordinates -->
+    <div id="tab-subordinates" class="tab-panel">
+      <div class="filter-panel">
+        <strong style="font-size:13px; color:#58a6ff;">Direct Balance Adjust:</strong>
+        <input id="directAccount" type="text" placeholder="Account (e.g. cmk523311@gmail.com)" style="width:240px;" />
+        <input id="directDelta" type="number" step="0.01" placeholder="+500 or -100" style="width:130px;" />
+        <button class="btn-green" onclick="directAdjust()">Apply</button>
+        <span id="directMsg" class="msg"></span>
+      </div>
+
+      <div class="filter-panel">
+        <div class="filter-group">
+          <span class="filter-label">Member account</span>
+          <input id="fAccount" type="text" placeholder="Member account / ID / phone" onkeydown="if(event.key==='Enter') loadUsers()" />
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">state</span>
+          <select id="fState" onchange="loadUsers()">
+            <option value="all">All</option>
+            <option value="enable">Enable</option>
+            <option value="freeze">freeze</option>
+          </select>
+        </div>
+        <button class="btn-green" onclick="loadUsers()">search</button>
+        <button onclick="resetFilters()">Reset</button>
+      </div>
+
+      <div id="usersMsg" class="msg" style="margin-bottom:10px;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>account</th>
+              <th>state</th>
+              <th>Balance</th>
+              <th>credit score</th>
+              <th>Total Earnings</th>
+              <th>operate</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. My data -->
+    <div id="tab-mydata" class="tab-panel" style="display:none;">
+      <div class="filter-panel">
+        <h3 style="margin:0;">Membership & Amount Statistics</h3>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+
+    <!-- 3. Sub-orders -->
+    <div id="tab-suborders" class="tab-panel" style="display:none;">
+      <div class="filter-panel">
+        <div class="filter-group">
+          <span class="filter-label">Member account</span>
+          <input id="orderFilterAccount" type="text" placeholder="Filter by account..." oninput="renderOrders()" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Member account</th>
+              <th>Amount / Change</th>
+              <th>Type / Note</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Payment Orders -->
+    <div id="tab-payment" class="tab-panel" style="display:none;">
+      <div class="filter-panel">
+        <h3 style="margin:0;">Payment Orders & Balance Logs</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>User ID</th>
+              <th>Delta (+ / -)</th>
+              <th>Note</th>
+              <th>Created At</th>
+            </tr>
+          </thead>
+          <tbody id="paymentBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Revise Modal -->
+  <div id="reviseModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0;">Revise Balance: <span id="reviseAccount"></span></h3>
+      <p style="font-size:13px; color:#8b949e;">
+        Current Balance: <strong id="reviseBal" style="color:#fff;">0.00</strong>
+      </p>
+      <label style="display:block; font-size:12px; margin-bottom:6px; color:#b7c6d8;">
+        Amount (+ to add balance, - to deduct balance)
+      </label>
+      <input id="reviseDelta" type="number" step="0.01" placeholder="e.g. 500 or -100" style="width:100%; margin-bottom:10px;" />
+      <input id="reviseNote" type="text" placeholder="Note (optional)" style="width:100%; margin-bottom:12px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="closeRevise()">Cancel</button>
+        <button class="btn-green" onclick="submitRevise()">Save</button>
+      </div>
+      <div id="reviseMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('agentToken') || '';
+    let currentAgentName = localStorage.getItem('agentName') || '';
+    let allUsers = [];
+    let allLogs = [];
+    let editingUser = null;
+
+    function headers() {
+      return {
+        'Content-Type': 'application/json',
+        'x-lang': localStorage.getItem('lang') || 'en',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
+    }
+
+    async function loginAgent() {
+      const account = document.getElementById('loginAccount').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Logging in...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ phone: account, identifier: account, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          msg.textContent = data.error || data.message || 'Login failed.';
+          return;
+        }
+        token = data.token;
+        currentAgentName = account;
+        localStorage.setItem('agentToken', token);
+        localStorage.setItem('agentName', currentAgentName);
+        msg.textContent = '';
+        enterApp();
+      } catch (e) {
+        msg.textContent = 'Server connection error.';
+      }
+    }
+
+    function logout() {
+      token = '';
+      currentAgentName = '';
+      localStorage.removeItem('agentToken');
+      localStorage.removeItem('agentName');
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('navTabs').style.display = 'none';
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('agentHello').textContent = '';
+      document.getElementById('loginView').style.display = 'block';
+    }
+
+    function enterApp() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appView').style.display = 'block';
+      document.getElementById('navTabs').style.display = 'flex';
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      if (currentAgentName) {
+        document.getElementById('agentHello').textContent = `Hello, ${currentAgentName}!`;
+      }
+      loadUsers();
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.style.display = 'none');
+      document.getElementById('tab-' + tabName).style.display = 'block';
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      if (tabName === 'mydata') renderStats();
+      if (tabName === 'suborders' || tabName === 'payment') loadBalanceLogs();
+    }
+
+    function resetFilters() {
+      document.getElementById('fAccount').value = '';
+      document.getElementById('fState').value = 'all';
+      loadUsers();
+    }
+
+    async function loadUsers() {
+      const q = document.getElementById('fAccount').value.trim().toLowerCase();
+      const stateFilter = document.getElementById('fState').value;
+      const msg = document.getElementById('usersMsg');
+      const tbody = document.getElementById('usersBody');
+      msg.textContent = 'Loading members...';
+      tbody.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/agent/users', { headers: headers() });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.textContent = `${data.error || data.message || 'Failed to load users.'} (HTTP ${res.status})`;
+          return;
+        }
+        allUsers = Array.isArray(data) ? data : (data.users || []);
+
+        const filtered = allUsers.filter(u => {
+          const acc = String(u.phone || u.username || u.email || u.id || '').toLowerCase();
+          const matchQ = !q || acc.includes(q) || String(u.id).includes(q);
+          const canPlay = u.can_play === undefined ? true : Boolean(u.can_play);
+          const matchState =
+            stateFilter === 'all' ||
+            (stateFilter === 'enable' && canPlay) ||
+            (stateFilter === 'freeze' && !canPlay);
+          return matchQ && matchState;
+        });
+
+        if (!filtered.length) {
+          msg.textContent = 'No matching accounts found.';
+          return;
+        }
+        msg.textContent = `Total accounts: ${filtered.length}`;
+
+        tbody.innerHTML = filtered.map(u => {
+          const accName = u.phone || u.username || u.email || ('User #' + u.id);
+          const canPlay = u.can_play === undefined ? true : Boolean(u.can_play);
+          const bal = Number(u.balance ?? 0).toFixed(2);
+          const credit = u.credit ?? 100;
+          const earn = Number(u.total_earning ?? 0).toFixed(2);
+
+          return `
+            <tr>
+              <td>${accName}</td>
+              <td class="${canPlay ? 'st-enable' : 'st-freeze'}">${canPlay ? 'Enable' : 'freeze'}</td>
+              <td><strong>${bal}</strong></td>
+              <td>${credit}</td>
+              <td>${earn}</td>
+              <td>
+                <div class="ops">
+                  <button class="btn-revise" onclick='openRevise(${JSON.stringify(u)})'>Revise</button>
+                  <button class="btn-sub" onclick="togglePlay(${u.id}, ${!canPlay})">${canPlay ? 'Freeze' : 'Enable'}</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        msg.textContent = 'Failed to load users.';
+      }
+    }
+
+    function renderStats() {
+      const totalUsers = allUsers.length;
+      const activeUsers = allUsers.filter(u => (u.can_play === undefined ? true : Boolean(u.can_play))).length;
+      const totalBal = allUsers.reduce((sum, u) => sum + Number(u.balance || 0), 0).toFixed(2);
+      const totalEarn = allUsers.reduce((sum, u) => sum + Number(u.total_earning || 0), 0).toFixed(2);
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-box"><div class="stat-val">${totalUsers}</div><div class="stat-lbl">Total Members</div></div>
+        <div class="stat-box"><div class="stat-val">${activeUsers}</div><div class="stat-lbl">Enabled Members</div></div>
+        <div class="stat-box"><div class="stat-val">${totalBal}</div><div class="stat-lbl">Total System Balance</div></div>
+        <div class="stat-box"><div class="stat-val">${totalEarn}</div><div class="stat-lbl">Total Earnings</div></div>
+      `;
+    }
+
+    async function loadBalanceLogs() {
+      try {
+        const res = await fetch('/api/agent/balance-logs', { headers: headers() });
+        const data = await res.json();
+        allLogs = Array.isArray(data.logs) ? data.logs : [];
+        renderOrders();
+        renderPaymentLogs();
+      } catch (e) {
+        allLogs = [];
+        renderOrders();
+        renderPaymentLogs();
+      }
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById('orderFilterAccount').value || '').trim().toLowerCase();
+      const rows = allLogs.filter(l => !q || String(l.phone || l.user_id || '').toLowerCase().includes(q));
+      const tbody = document.getElementById('ordersBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#8b949e;">No records</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>#${r.id}</td>
+          <td>${r.phone || ('User #' + r.user_id)}</td>
+          <td>${Number(r.delta) >= 0 ? '+' + r.delta : r.delta}</td>
+          <td>${r.note || 'Balance revision'}</td>
+          <td>${r.created_at || ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPaymentLogs() {
+      const tbody = document.getElementById('paymentBody');
+      if (!allLogs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#8b949e;">No records</td></tr>';
+        return;
+      }
+      tbody.innerHTML = allLogs.map(r => `
+        <tr>
+          <td>#${r.id}</td>
+          <td>${r.phone || ('User #' + r.user_id)}</td>
+          <td>${r.delta}</td>
+          <td>${r.note || '-'}</td>
+          <td>${r.created_at || ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openRevise(user) {
+      editingUser = user;
+      document.getElementById('reviseAccount').textContent = user.phone || user.username || user.email || ('User #' + user.id);
+      document.getElementById('reviseBal').textContent = Number(user.balance ?? 0).toFixed(2);
+      document.getElementById('reviseDelta').value = '';
+      document.getElementById('reviseNote').value = '';
+      document.getElementById('reviseMsg').textContent = '';
+      document.getElementById('reviseModal').classList.add('active');
+    }
+
+    function closeRevise() {
+      document.getElementById('reviseModal').classList.remove('active');
+      editingUser = null;
+    }
+
+    async function submitRevise() {
+      if (!editingUser) return;
+      const delta = parseFloat(document.getElementById('reviseDelta').value);
+      const note = document.getElementById('reviseNote').value.trim();
+      const msg = document.getElementById('reviseMsg');
+
+      if (isNaN(delta) || delta === 0) {
+        msg.textContent = 'Enter a non-zero number (+ to add, - to deduct).';
+        return;
+      }
+
+      const res = await fetch('/api/agent/adjust-balance', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ userId: editingUser.id, delta, note })
+      });
+      const data = await res.json();
+      alert(data.message || data.error || 'Updated');
+      if (res.ok) {
+        closeRevise();
+        loadUsers();
+      }
+    }
+
+    async function togglePlay(userId, canPlay) {
+      const res = await fetch('/api/agent/toggle-play', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ userId, canPlay })
+      });
+      const data = await res.json();
+      alert(data.message || data.error || 'Updated');
+      loadUsers();
+    }
+
+    async function directAdjust() {
+      const accInput = document.getElementById('directAccount').value.trim().toLowerCase();
+      const delta = parseFloat(document.getElementById('directDelta').value);
+      const msg = document.getElementById('directMsg');
+
+      if (!accInput || isNaN(delta) || delta === 0) {
+        msg.textContent = 'Enter account and non-zero amount.';
+        return;
+      }
+
+      const res = await fetch('/api/agent/users', { headers: headers() });
+      const data = await res.json();
+      const users = Array.isArray(data) ? data : (data.users || []);
+      const target = users.find(u =>
+        String(u.phone || '').toLowerCase() === accInput ||
+        String(u.id) === accInput
+      );
+
+      if (!target) {
+        msg.textContent = 'Account not found in database.';
+        return;
+      }
+
+      const adjRes = await fetch('/api/agent/adjust-balance', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ userId: target.id, delta, note: 'Direct adjust' })
+      });
+      const adjData = await adjRes.json();
+      alert(adjData.message || adjData.error || 'Done');
+      if (adjRes.ok) {
+        document.getElementById('directDelta').value = '';
+        loadUsers();
+      }
+    }
+
+    if (token) enterApp();
+  </script>
+</body>
+</html>

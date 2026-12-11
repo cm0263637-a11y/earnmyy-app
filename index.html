@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Currency — earnmyy.com</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #141517; color: #f3f4f6; min-height: 100vh; padding-bottom: 78px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px 16px; border-bottom: 1px solid #24262b; margin-bottom: 16px; }
+    .top-title { font-size: 18px; font-weight: 700; color: #ffffff; }
+    .muted { color: #9ca3af; font-size: 13px; }
+    .card { background: #1e2025; border: 1px solid #2b2e36; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+
+    /* Auth Screen */
+    .auth-wrap { max-width: 440px; margin: 0 auto; padding-top: 8px; }
+    .auth-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 18px; }
+    .globe-btn { background: transparent; border: none; color: #3b82f6; font-size: 20px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; }
+    .globe-btn:hover { background: #22252d; color: #60a5fa; }
+    .back-btn { background: transparent; border: none; color: #d1d5db; font-size: 20px; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+    .back-btn:hover { background: #22252d; color: #ffffff; }
+    .brand-hero { text-align: center; margin: 12px 0 28px; }
+    .brand-gradient {
+      font-size: 40px;
+      line-height: 1.08;
+      font-weight: 800;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .field-group { position: relative; border: 1px solid #4a4d55; border-radius: 8px; padding: 12px 14px; margin-bottom: 18px; background: #16171a; }
+    .field-label {
+      position: absolute;
+      top: -10px;
+      left: 12px;
+      background: #141517;
+      padding: 0 6px;
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .field-inner { display: flex; align-items: center; gap: 10px; }
+    .field-icon { color: #6b7280; font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+    .field-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 15px;
+      min-width: 0;
+    }
+    .field-input[readonly] { color: #93c5fd; font-weight: 600; }
+    .eye-btn { background: transparent; border: none; color: #9ca3af; font-size: 16px; cursor: pointer; padding: 2px 4px; }
+    .captcha-box {
+      background: #ffffff;
+      color: #111827;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 5px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      font-family: "Courier New", monospace;
+    }
+    .btn-login-main {
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+    .btn-login-main:hover { background: #1d4ed8; }
+    .btn-switch-alt {
+      width: 100%;
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-switch-alt:hover { background: #0284c7; }
+
+    /* Home Auto-Slide Banner & Market List */
+    .hero-slider {
+      position: relative;
+      height: 185px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+      border: 1px solid #2b303c;
+      background: #0b2a8a;
+    }
+    .slide-item {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .slide-item.active { opacity: 1; z-index: 1; }
+    .slide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .slide-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 15, 30, 0.25) 0%, rgba(10, 15, 30, 0.65) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .hero-title { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #ffffff; margin-bottom: 6px; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+    .hero-sub { font-size: 13px; color: #e2e8f0; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+    .slide-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+    }
+    .slide-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .slide-dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: #3b82f6;
+    }
+
+    .section-heading { font-size: 17px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
+    .pair-card {
+      background: #1e2025;
+      border: 1px solid #2b2e36;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pair-card:hover { background: #242730; border-color: #3b82f6; }
+    .pair-left { display: flex; align-items: center; gap: 12px; }
+    .pair-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #272b35;
+      color: #f5b921;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .pair-name { font-size: 15px; font-weight: 700; color: #ffffff; }
+    .pair-vol { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+    .pair-right { text-align: right; }
+    .pair-price { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .price-up { color: #22c55e; }
+    .price-down { color: #ef4444; }
+    .badge-up {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-down {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Assets & My */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stat-box { background: #232730; border: 1px solid #303542; border-radius: 10px; padding: 14px; text-align: center; }
+    .stat-label { color: #f5b921; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .stat-val { color: #ffffff; font-size: 20px; font-weight: 700; }
+    .balance-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .balance-big { font-size: 28px; font-weight: 700; color: #ffffff; padding-bottom: 14px; border-bottom: 1px solid #2e323b; margin-bottom: 14px; }
+    .refresh-btn { background: transparent; border: none; color: #cbd5e1; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+    .sub-stats { display: flex; justify-content: space-between; text-align: center; margin-bottom: 16px; }
+    .sub-stats div { flex: 1; }
+    .sub-label { color: #9ca3af; font-size: 13px; margin-bottom: 4px; }
+    .sub-val { color: #e5e7eb; font-size: 15px; font-weight: 600; }
+    .exchange-box { background: #181a1f; border: 1px solid #2e323d; border-radius: 12px; padding: 16px; }
+    .ex-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 600; }
+    .ex-underline { border-bottom: 2px solid #9ca3af; padding-bottom: 4px; color: #ffffff; }
+    .ex-vals { display: flex; justify-content: space-between; align-items: center; margin: 16px 0; font-size: 16px; font-weight: 700; color: #e5e7eb; }
+    .ex-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+    .btn-link { background: transparent; border: none; color: #3b82f6; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #ffffff; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .profit-tag { color: #9ca3af; font-size: 14px; font-weight: 600; }
+    .profile-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .profile-left { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      border: 2px solid #3b82f6;
+      flex-shrink: 0;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .phone-title { font-size: 18px; font-weight: 700; color: #f5b921; }
+    .menu-list { background: #1e2025; border: 1px solid #2b2e36; border-radius: 12px; overflow: hidden; }
+    .menu-item { width: 100%; background: transparent; border: none; border-bottom: 1px solid #2a2d35; color: #e5e7eb; padding: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; cursor: pointer; text-align: left; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: #252830; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+    .modal-box { width: 100%; max-width: 380px; background: #1e2025; border: 1px solid #323640; border-radius: 14px; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: transparent; border: none; color: #9ca3af; font-size: 20px; cursor: pointer; }
+    .btn-buy { flex: 1; background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 11px; font-weight: 700; cursor: pointer; }
+    .btn-sell { flex: 1; background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 11px; font-weight: 700; cursor: pointer; }
+
+    /* Withdraw / Authentication Modal */
+    .auth-modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #141517;
+      border: 1px solid #2b2e36;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .auth-modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #24262b;
+      margin-bottom: 18px;
+    }
+    .auth-form-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .auth-row-label {
+      width: 145px;
+      color: #d1d5db;
+      font-size: 14px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    .auth-line-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #4b5563;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 6px 4px;
+      outline: none;
+      min-width: 0;
+    }
+    .auth-line-input:focus {
+      border-bottom-color: #3b82f6;
+    }
+    .id-upload-box {
+      width: 82px;
+      height: 74px;
+      background: #f3f4f6;
+      color: #4b5563;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 500;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .id-upload-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .btn-auth-submit {
+      width: 100%;
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-auth-submit:hover {
+      background: #2563eb;
+    }
+
+    .input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #323640; background: #14161a; color: #fff; margin-bottom: 10px; font-size: 14px; }
+    .lang-select { background: #1e2025; color: #fff; border: 1px solid #323640; border-radius: 6px; padding: 4px 7px; font-size: 12px; }
+
+    /* Compact Bottom Nav Bar (Close Spacing) */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #181a1f;
+      border-top: 1px solid #292c34;
+      z-index: 50;
+    }
+    .bottom-nav {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      padding: 8px 12px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .nav-btn.active { color: #3b82f6; font-weight: 700; background: rgba(59, 130, 246, 0.1); }
+    .hidden { display: none !important; }
+    .notice-banner { background: #2a1d1d; border: 1px solid #ef4444; color: #fecaca; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="noticeBox" class="notice-banner"></div>
+
+    <!-- Auth Section -->
+    <div id="authSection" class="auth-wrap">
+      <div class="auth-top-bar">
+        <button type="button" class="back-btn" onclick="switchAuthTab('login')" title="Back">&lt;</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="globe-btn" onclick="cycleLang()" title="Language">🌐</button>
+          <select id="langSelect" class="lang-select" onchange="setLang(this.value)">
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="brand-hero">
+        <div class="brand-gradient">Crypto<br />Currency</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="field-group">
+          <span class="field-label">Account</span>
+          <div class="field-inner">
+            <span class="field-icon" style="color:#6366f1;">👤</span>
+            <input id="loginPhone" class="field-input" type="text" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Password</span>
+          <div class="field-inner">
+            <span class="field-icon" style="color:#f59e0b;">🔒</span>
+            <input id="loginPass" class="field-input" type="password" autocomplete="current-password" />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('loginPass', this)">🙈</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-login-main" onclick="handleLogin()">Login</button>
+        <button type="button" class="btn-switch-alt" onclick="switchAuthTab('register')">Go To Register</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="hidden" style="display:none;">
+        <div class="field-group">
+          <span class="field-label">Account</span>
+          <div class="field-inner">
+            <span class="field-icon">👤</span>
+            <input id="regPhone" class="field-input" type="text" placeholder="Name / Phone / Gmail" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Password</span>
+          <div class="field-inner">
+            <span class="field-icon">🔒</span>
+            <input id="regPass" class="field-input" type="password" placeholder="Min 6 characters" autocomplete="new-password" />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('regPass', this)">🙈</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Confirm Password</span>
+          <div class="field-inner">
+            <span class="field-icon">🔒</span>
+            <input id="regConfirmPass" class="field-input" type="password" placeholder="Repeat password (min 6)" autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Invitation Code</span>
+          <div class="field-inner">
+            <span class="field-icon">✉️</span>
+            <input id="regInvite" class="field-input" type="text" value="8834" readonly />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Verification Code</span>
+          <div class="field-inner">
+            <span class="field-icon">🛡️</span>
+            <input id="regCaptchaInput" class="field-input" type="text" maxlength="6" placeholder="Optional" />
+            <span id="captchaBox" class="captcha-box" title="Click to refresh" onclick="refreshCaptcha()">0901</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-login-main" onclick="handleRegister()">Register</button>
+        <button type="button" class="btn-switch-alt" onclick="switchAuthTab('login')">Go To Login</button>
+      </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="appSection" class="hidden">
+      <!-- Home Tab -->
+      <div id="tabHome">
+        <div class="top-bar">
+          <div class="top-title">Crypto Currency</div>
+          <div class="muted" id="homeHeaderAccount">09661444553</div>
+        </div>
+
+        <div class="hero-slider" id="heroSlider">
+          <div class="slide-item active">
+            <img class="slide-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 320'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23071b52'/%3E%3Cstop offset='55%25' stop-color='%230d47a1'/%3E%3Cstop offset='100%25' stop-color='%231976d2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='320' fill='url(%23g1)'/%3E%3Ccircle cx='400' cy='160' r='115' fill='none' stroke='%2342a5f5' stroke-width='3' opacity='0.6'/%3E%3Ccircle cx='400' cy='160' r='82' fill='%231565c0' stroke='%2390caf9' stroke-width='2' opacity='0.75'/%3E%3Ctext x='400' y='182' text-anchor='middle' font-size='68' font-weight='800' fill='%23ffffff'%3E%E2%82%BF%3C/text%3E%3C/svg%3E" alt="Bitcoin Network" />
+            <div class="slide-overlay">
+              <div class="hero-title">BITCOIN</div>
+              <div class="hero-sub">Instant Futures &amp; Spot Trading • Tap any pair to trade</div>
+            </div>
+          </div>
+
+          <div class="slide-item">
+            <img class="slide-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 320'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2306261d'/%3E%3Cstop offset='55%25' stop-color='%230c4a39'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='320' fill='url(%23g2)'/%3E%3Ccircle cx='400' cy='160' r='105' fill='%23047857' stroke='%2334d399' stroke-width='3' opacity='0.85'/%3E%3Ctext x='400' y='182' text-anchor='middle' font-size='68' font-weight='800' fill='%23ecfdf5'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" alt="USDT Markets" />
+            <div class="slide-overlay">
+              <div class="hero-title">USDT PAIRS</div>
+              <div class="hero-sub">Fast Execution • 30s Settlement • +10% Profit</div>
+            </div>
+          </div>
+
+          <div class="slide-item">
+            <img class="slide-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 320'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23111827'/%3E%3Cstop offset='55%25' stop-color='%231e1b4b'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='320' fill='url(%23g3)'/%3E%3Crect x='180' y='185' width='55' height='75' rx='6' fill='%2310b981' opacity='0.75'/%3E%3Crect x='275' y='135' width='55' height='125' rx='6' fill='%2334d399' opacity='0.8'/%3E%3Crect x='370' y='95' width='55' height='165' rx='6' fill='%2310b981' opacity='0.85'/%3E%3Crect x='465' y='150' width='55' height='110' rx='6' fill='%2360a5fa' opacity='0.8'/%3E%3Crect x='560' y='75' width='55' height='185' rx='6' fill='%2322c55e' opacity='0.9'/%3E%3C/svg%3E" alt="Live Market Analytics" />
+            <div class="slide-overlay">
+              <div class="hero-title">LIVE CHARTS</div>
+              <div class="hero-sub">Real-Time Market Signals • Trade Anytime</div>
+            </div>
+          </div>
+
+          <div class="slide-dots">
+            <button type="button" class="slide-dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+            <button type="button" class="slide-dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
+            <button type="button" class="slide-dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
+          </div>
+        </div>
+
+        <div class="section-heading">Market</div>
+        <div id="homeMarketList"></div>
+      </div>
+
+      <!-- Market Tab -->
+      <div id="tabMarket" class="hidden">
+        <div class="top-bar">
+          <div class="top-title">Market</div>
+          <div class="muted" id="marketHeaderAccount">09661444553</div>
+        </div>
+
+        <div class="section-heading">Market</div>
+        <div id="fullMarketList"></div>
+      </div>
+
+      <!-- Assets Tab -->
+      <div id="tabAssets" class="hidden">
+        <div class="top-bar">
+          <div class="top-title">Assets</div>
+          <div class="muted">earnmyy.com</div>
+        </div>
+
+        <div class="card">
+          <div class="balance-head">
+            <span style="color:#f5b921; font-weight:600;">Balance</span>
+            <button type="button" class="refresh-btn" title="Refresh" onclick="fetchMe()">↻</button>
+          </div>
+          <div class="balance-big" id="assetsBalance">0.00</div>
+
+          <div class="sub-stats">
+            <div>
+              <div class="sub-label">Pending Amount</div>
+              <div class="sub-val" id="assetsPending">0.00</div>
+            </div>
+            <div>
+              <div class="sub-label">Earnings</div>
+              <div class="sub-val" id="assetsEarnings">0.00</div>
+            </div>
+          </div>
+
+          <div class="exchange-box">
+            <div class="ex-row">
+              <span>USDT</span>
+              <span class="ex-underline">Amount</span>
+              <span>Balance</span>
+            </div>
+            <div class="ex-vals">
+              <span>0.00</span>
+              <span>→</span>
+              <span>0.00</span>
+            </div>
+            <div class="ex-actions">
+              <button type="button" class="btn-link" onclick="showRequirementMismatch()">All In</button>
+              <button type="button" class="btn-primary" onclick="showRequirementMismatch()">Exchange</button>
+              <span class="profit-tag">+0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Tab -->
+      <div id="tabMy" class="hidden">
+        <div class="top-bar">
+          <div class="top-title">My</div>
+          <div class="muted">earnmyy.com</div>
+        </div>
+
+        <div class="profile-head">
+          <div class="profile-left">
+            <div class="avatar" id="myAvatar">
+              <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='av' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23av)'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23ffffff' opacity='0.92'/%3E%3Cpath d='M22 104c4-20 20-32 38-32s34 12 38 32' fill='%23ffffff' opacity='0.92'/%3E%3Ccircle cx='88' cy='28' r='10' fill='%2338bdf8'/%3E%3C/svg%3E" alt="AI Avatar" />
+            </div>
+            <div>
+              <div class="phone-title" id="myPhone">Account</div>
+              <div class="muted" id="myInvite">Invite Code: -</div>
+            </div>
+          </div>
+          <button type="button" class="refresh-btn" onclick="showRequirementMismatch()">⚙</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="stat-box">
+            <div class="stat-label">Balance</div>
+            <div class="stat-val" id="myBalance">0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Earnings</div>
+            <div class="stat-val" id="myTotalEarning">0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Credit</div>
+            <div class="stat-val" id="myCredit">100</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Today Earnings</div>
+            <div class="stat-val" id="myTodayEarning">0.00</div>
+          </div>
+        </div>
+
+        <div class="menu-list">
+          <button type="button" class="menu-item" onclick="openAuthFormModal('Withdraw')">
+            <span>Withdraw</span>
+            <span>&gt;</span>
+          </button>
+          <button type="button" class="menu-item" onclick="showRequirementMismatch()">
+            <span>Withdraw Record</span>
+            <span>&gt;</span>
+          </button>
+          <button type="button" class="menu-item" onclick="showRequirementMismatch()">
+            <span>My Orders</span>
+            <span>&gt;</span>
+          </button>
+          <button type="button" class="menu-item" onclick="showRequirementMismatch()">
+            <span>Messages</span>
+            <span>&gt;</span>
+          </button>
+          <button type="button" class="menu-item" onclick="openAuthFormModal('Authentication')">
+            <span>Authentication</span>
+            <span>&gt;</span>
+          </button>
+          <button type="button" class="menu-item" onclick="handleLogout()">
+            <span>Logout</span>
+            <span>&gt;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trade Modal -->
+  <div id="tradeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="tradePairTitle">BTC/USDT</h3>
+        <button type="button" class="close-btn" onclick="closeTradeModal()">✕</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <span class="muted">Current Price</span>
+        <strong id="tradeCurrentPrice">0.00</strong>
+      </div>
+      <div class="muted" style="margin-bottom:6px;">Amount (USDT)</div>
+      <input id="tradeAmountInput" class="input" type="number" min="1" step="any" value="500" />
+      <div style="display:flex; gap:10px; margin-top:6px;">
+        <button type="button" class="btn-buy" onclick="submitTrade('buy')">Buy / Up</button>
+        <button type="button" class="btn-sell" onclick="submitTrade('sell')">Sell / Down</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Withdraw / Authentication Modal -->
+  <div id="authFormModal" class="modal-backdrop hidden">
+    <div class="auth-modal-box">
+      <div class="auth-modal-top">
+        <button type="button" class="close-btn" onclick="closeAuthFormModal()">&lt;</button>
+        <div id="authFormTitle" style="font-size:17px; font-weight:700; color:#fff;">Withdraw</div>
+        <span style="width:24px;"></span>
+      </div>
+
+      <div class="auth-form-row">
+        <label class="auth-row-label" for="authRealName">Real Name</label>
+        <input id="authRealName" class="auth-line-input" type="text" />
+      </div>
+
+      <div class="auth-form-row">
+        <label class="auth-row-label" for="authBankName">Bank Name</label>
+        <input id="authBankName" class="auth-line-input" type="text" />
+      </div>
+
+      <div class="auth-form-row">
+        <label class="auth-row-label" for="authBankAccount">Bank Account</label>
+        <input id="authBankAccount" class="auth-line-input" type="text" />
+      </div>
+
+      <div class="auth-form-row">
+        <label class="auth-row-label" for="authWithdrawPass">Withdraw Password</label>
+        <input id="authWithdrawPass" class="auth-line-input" type="password" />
+      </div>
+
+      <div class="auth-form-row">
+        <div class="auth-row-label">Photo of ID Card<br />(Front &amp; Back)</div>
+        <label class="id-upload-box" title="Upload ID Card">
+          <span id="idUploadPlus">+</span>
+          <img id="idPreviewImg" class="hidden" alt="ID Card" />
+          <input id="idCardFile" type="file" accept="image/*" class="hidden" onchange="handleIdPreview(this)" />
+        </label>
+      </div>
+
+      <button type="button" class="btn-auth-submit" onclick="submitAuthForm()">SUBMIT</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav-wrap">
+    <div class="bottom-nav">
+      <button type="button" id="navHome" class="nav-btn active" onclick="switchTab('home')">🏠 Home</button>
+      <button type="button" id="navMarket" class="nav-btn" onclick="switchTab('market')">📊 Market</button>
+      <button type="button" id="navAssets" class="nav-btn" onclick="switchTab('assets')">💼 Assets</button>
+      <button type="button" id="navMy" class="nav-btn" onclick="switchTab('my')">👤 My</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_INVITE_CODE = '8834';
+
+    const MISMATCH_BY_LANG = {
+      en: 'Requirements do not match.',
+      de: 'Anforderungen stimmen nicht überein.',
+      es: 'Los requisitos no coinciden.'
+    };
+
+    const AUTH_MSG_BY_LANG = {
+      en: {
+        enterAccount: 'Please enter Name, Phone, or Gmail.',
+        minPass: 'Password must be at least 6 characters.',
+        passMismatch: 'Confirm Password must match Password.',
+        invalidCaptcha: 'Verification code does not match.'
+      },
+      de: {
+        enterAccount: 'Bitte Name, Telefonnummer oder Gmail eingeben.',
+        minPass: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
+        passMismatch: 'Passwort bestätigen muss mit dem Passwort übereinstimmen.',
+        invalidCaptcha: 'Der Bestätigungscode stimmt nicht überein.'
+      },
+      es: {
+        enterAccount: 'Ingrese Nombre, Teléfono o Gmail.',
+        minPass: 'La contraseña debe tener al menos 6 caracteres.',
+        passMismatch: 'Confirmar contraseña debe coincidir con la contraseña.',
+        invalidCaptcha: 'El código de verificación no coincide.'
+      }
+    };
+
+    const PAIRS = [
+      { symbol: 'BTC/USDT', icon: '₿', vol: 'Vol: 43.13K', price: '49758.30', change: '+3.27%', up: true },
+      { symbol: 'ETH/USDT', icon: 'Ξ', vol: 'Vol: 543.85K', price: '1503.41', change: '+4.89%', up: true },
+      { symbol: 'DOGE/USDT', icon: 'Đ', vol: 'Vol: 707.05M', price: '0.04849', change: '+1.70%', up: true },
+      { symbol: 'TRX/USDT', icon: 'T', vol: 'Vol: 94.38M', price: '0.27222', change: '+1.15%', up: true },
+      { symbol: 'XRP/USDT', icon: '✕', vol: 'Vol: 160.30M', price: '0.82399', change: '+2.48%', up: true },
+      { symbol: 'EOS/USDT', icon: 'E', vol: 'Vol: 1.18M', price: '0.789', change: '-1.39%', up: false },
+      { symbol: 'LTC/USDT', icon: 'Ł', vol: 'Vol: 420.12K', price: '36.49', change: '+3.48%', up: true }
+    ];
+
+    let selectedPair = PAIRS[0];
+    let currentCaptcha = '0901';
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    function goToSlide(index) {
+      const slides = document.querySelectorAll('#heroSlider .slide-item');
+      const dots = document.querySelectorAll('#heroSlider .slide-dot');
+      if (!slides.length) return;
+      currentSlide = ((index % slides.length) + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    }
+
+    function startAutoSlide() {
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = setInterval(() => {
+        goToSlide(currentSlide + 1);
+      }, 3000);
+    }
+
+    function getAuthMsg(key) {
+      const lang = getCurrentLang();
+      return (AUTH_MSG_BY_LANG[lang] && AUTH_MSG_BY_LANG[lang][key]) || AUTH_MSG_BY_LANG.en[key];
+    }
+
+    function refreshCaptcha() {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      currentCaptcha = code;
+      const box = document.getElementById('captchaBox');
+      if (box) box.textContent = code;
+    }
+
+    function togglePassVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '👁' : '🙈';
+    }
+
+    function getCurrentLang() {
+      const saved = (localStorage.getItem('lang') || document.getElementById('langSelect')?.value || 'en').toLowerCase();
+      return ['en', 'de', 'es'].includes(saved) ? saved : 'en';
+    }
+
+    function setLang(lang) {
+      const normalized = ['en', 'de', 'es'].includes(String(lang).toLowerCase()) ? String(lang).toLowerCase() : 'en';
+      localStorage.setItem('lang', normalized);
+      const sel = document.getElementById('langSelect');
+      if (sel) sel.value = normalized;
+    }
+
+    function cycleLang() {
+      const order = ['en', 'de', 'es'];
+      const cur = getCurrentLang();
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      setLang(next);
+    }
+
+    function safeNum(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function showRequirementMismatch() {
+      const lang = getCurrentLang();
+      const text = MISMATCH_BY_LANG[lang] || MISMATCH_BY_LANG.en;
+      const box = document.getElementById('noticeBox');
+      box.textContent = text;
+      box.style.display = 'block';
+      alert(text);
+      setTimeout(() => { box.style.display = 'none'; }, 4000);
+    }
+
+    function openAuthFormModal(titleText) {
+      const titleEl = document.getElementById('authFormTitle');
+      if (titleEl) titleEl.textContent = titleText || 'Withdraw';
+      document.getElementById('authFormModal').classList.remove('hidden');
+    }
+
+    function closeAuthFormModal() {
+      document.getElementById('authFormModal').classList.add('hidden');
+    }
+
+    function handleIdPreview(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById('idPreviewImg');
+        const plus = document.getElementById('idUploadPlus');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        plus.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitAuthForm() {
+      closeAuthFormModal();
+      showRequirementMismatch();
+    }
+
+    function renderPairs() {
+      const makeHtml = (list) => list.map((p) => `
+        <div class="pair-card" onclick="openTradeModal('${p.symbol}')">
+          <div class="pair-left">
+            <div class="pair-icon">${p.icon}</div>
+            <div>
+              <div class="pair-name">${p.symbol}</div>
+              <div class="pair-vol">${p.vol}</div>
+            </div>
+          </div>
+          <div class="pair-right">
+            <div class="pair-price ${p.up ? 'price-up' : 'price-down'}">${p.price}</div>
+            <span class="${p.up ? 'badge-up' : 'badge-down'}">${p.change}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('homeMarketList').innerHTML = makeHtml(PAIRS.slice(0, 5));
+      document.getElementById('fullMarketList').innerHTML = makeHtml(PAIRS);
+    }
+
+    function openTradeModal(symbol) {
+      const found = PAIRS.find((p) => p.symbol === symbol) || PAIRS[0];
+      selectedPair = found;
+      document.getElementById('tradePairTitle').textContent = found.symbol;
+      document.getElementById('tradeCurrentPrice').textContent = found.price;
+      document.getElementById('tradeModal').classList.remove('hidden');
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModal').classList.add('hidden');
+    }
+
+    async function submitTrade(side) {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        closeTradeModal();
+        return alert('Please login first');
+      }
+      const amount = Number(document.getElementById('tradeAmountInput').value);
+      if (!amount || amount <= 0) return alert('Invalid amount');
+
+      const res = await fetch('/api/play', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+          'x-lang': getCurrentLang()
+        },
+        body: JSON.stringify({
+          pair: selectedPair.symbol,
+          symbol: selectedPair.symbol,
+          amount,
+          side,
+          won: true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Play failed');
+      closeTradeModal();
+      alert(data.message || 'Order placed! Settling in 30 seconds.');
+      fetchMe();
+      setTimeout(fetchMe, 32000);
+    }
+
+    function switchAuthTab(mode) {
+      const isReg = mode === 'register';
+      const loginEl = document.getElementById('loginForm');
+      const regEl = document.getElementById('registerForm');
+
+      if (loginEl) {
+        loginEl.classList.toggle('hidden', isReg);
+        loginEl.style.display = isReg ? 'none' : 'block';
+      }
+      if (regEl) {
+        regEl.classList.toggle('hidden', !isReg);
+        regEl.style.display = isReg ? 'block' : 'none';
+      }
+      if (isReg) {
+        const invInput = document.getElementById('regInvite');
+        if (invInput) {
+          invInput.value = DEFAULT_INVITE_CODE;
+        }
+        refreshCaptcha();
+      }
+    }
+
+    function switchTab(tab) {
+      ['home', 'market', 'assets', 'my'].forEach((t) => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+      if (localStorage.getItem('token')) fetchMe();
+    }
+
+    async function handleRegister() {
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPass').value;
+      const confirmPass = document.getElementById('regConfirmPass').value;
+      const invite_code = DEFAULT_INVITE_CODE;
+      const captchaInput = document.getElementById('regCaptchaInput').value.trim();
+
+      if (!phone) {
+        return alert(getAuthMsg('enterAccount'));
+      }
+      if (!password || password.length < 6) {
+        return alert(getAuthMsg('minPass'));
+      }
+      if (password !== confirmPass) {
+        return alert(getAuthMsg('passMismatch'));
+      }
+      if (captchaInput !== '' && captchaInput !== currentCaptcha) {
+        refreshCaptcha();
+        return alert(getAuthMsg('invalidCaptcha'));
+      }
+
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-lang': getCurrentLang() },
+        body: JSON.stringify({ phone, password, invite_code })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Registration failed');
+      localStorage.setItem('token', data.token);
+      enterApp();
+    }
+
+    async function handleLogin() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-lang': getCurrentLang() },
+        body: JSON.stringify({ phone, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Login failed');
+      localStorage.setItem('token', data.token);
+      enterApp();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('token');
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+      switchAuthTab('login');
+    }
+
+    async function fetchMe() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      const res = await fetch('/api/me', {
+        headers: { Authorization: 'Bearer ' + token, 'x-lang': getCurrentLang() }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const u = data.user || {};
+      const orders = Array.isArray(data.orders) ? data.orders : [];
+
+      const bal = safeNum(u.balance);
+      const totalEarn = safeNum(u.total_earning);
+      const todayEarn = safeNum(u.today_earning);
+      const credit = safeNum(u.credit || 100);
+      const pendingAmt = orders
+        .filter((o) => o.status === 'pending')
+        .reduce((acc, o) => acc + safeNum(o.amount), 0);
+
+      const accLabel = u.phone || 'Account';
+      document.getElementById('homeHeaderAccount').textContent = accLabel;
+      document.getElementById('marketHeaderAccount').textContent = accLabel;
+
+      document.getElementById('assetsBalance').textContent = bal.toFixed(2);
+      document.getElementById('assetsPending').textContent = pendingAmt.toFixed(2);
+      document.getElementById('assetsEarnings').textContent = totalEarn.toFixed(2);
+
+      document.getElementById('myPhone').textContent = accLabel;
+      document.getElementById('myInvite').textContent = 'Invite Code: ' + (u.invite_code || DEFAULT_INVITE_CODE);
+      document.getElementById('myBalance').textContent = bal.toFixed(2);
+      document.getElementById('myTotalEarning').textContent = totalEarn.toFixed(2);
+      document.getElementById('myCredit').textContent = String(credit);
+      document.getElementById('myTodayEarning').textContent = todayEarn.toFixed(2);
+    }
+
+    function enterApp() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      switchTab('home');
+      startAutoSlide();
+      fetchMe();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setLang(getCurrentLang());
+      renderPairs();
+      refreshCaptcha();
+      startAutoSlide();
+      const invInput = document.getElementById('regInvite');
+      if (invInput) {
+        invInput.value = DEFAULT_INVITE_CODE;
+      }
+      const params = new URLSearchParams(window.location.search);
+      if (window.location.pathname === '/register' || params.get('tab') === 'register') {
+        switchAuthTab('register');
+      } else {
+        switchAuthTab('login');
+      }
+      if (localStorage.getItem('token')) {
+        enterApp();
+      }
+    });
+  </script>
+</body>
+</html>
