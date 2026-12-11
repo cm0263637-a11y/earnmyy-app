@@ -25,6 +25,7 @@ db.exec(`
     total_earning REAL DEFAULT 0,
     today_earning REAL DEFAULT 0,
     credit INTEGER DEFAULT 100,
+    is_play_blocked INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
@@ -41,10 +42,12 @@ db.exec(`
   );
 `);
 
+// Safe schema migrations for existing SQLite databases
 const migrations = [
   "ALTER TABLE users ADD COLUMN total_earning REAL DEFAULT 0",
   "ALTER TABLE users ADD COLUMN today_earning REAL DEFAULT 0",
   "ALTER TABLE users ADD COLUMN credit INTEGER DEFAULT 100",
+  "ALTER TABLE users ADD COLUMN is_play_blocked INTEGER DEFAULT 0",
   "ALTER TABLE orders ADD COLUMN symbol TEXT",
   "ALTER TABLE orders ADD COLUMN side TEXT",
   "ALTER TABLE orders ADD COLUMN direction TEXT DEFAULT 'up'",
@@ -89,7 +92,7 @@ app.post('/api/register', async (req, res) => {
 
   try {
     const info = db.prepare(
-      'INSERT INTO users (phone, password, invite_code, balance, total_earning, today_earning, credit) VALUES (?, ?, ?, 0, 0, 0, 100)'
+      'INSERT INTO users (phone, password, invite_code, balance, total_earning, today_earning, credit, is_play_blocked) VALUES (?, ?, ?, 0, 0, 0, 100, 0)'
     ).run(phone, hashed, invite_code);
 
     const token = jwt.sign({ id: info.lastInsertRowid, phone }, JWT_SECRET, { expiresIn: '30d' });
@@ -123,7 +126,7 @@ app.post('/api/login', async (req, res) => {
 
 app.get('/api/me', authMiddleware, (req, res) => {
   const user = db.prepare(
-    'SELECT id, phone, invite_code, balance, total_earning, today_earning, credit FROM users WHERE id = ?'
+    'SELECT id, phone, invite_code, balance, total_earning, today_earning, credit, is_play_blocked FROM users WHERE id = ?'
   ).get(req.user.id);
 
   if (!user) {
@@ -148,6 +151,10 @@ app.post('/api/play', authMiddleware, (req, res) => {
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
+  }
+
+  if (user.is_play_blocked) {
+    return res.status(403).json({ error: 'Play is disabled for this account' });
   }
 
   const currentBal = Number(user.balance) || 0;
@@ -194,10 +201,10 @@ app.post('/api/play', authMiddleware, (req, res) => {
   });
 });
 
+// Direct balance add (kept compatible)
 app.post('/api/admin/add-balance', (req, res) => {
   const phone = String(req.body.phone || '').trim();
   const addAmt = Number(req.body.amount);
-
   if (!phone || !Number.isFinite(addAmt) || addAmt <= 0) {
     return res.status(400).json({ error: 'Valid phone and positive amount required' });
   }
@@ -213,6 +220,94 @@ app.post('/api/admin/add-balance', (req, res) => {
   res.json({ message: `Added ${addAmt} to ${phone}` });
 });
 
+// Direct balance adjust: positive (+) to add, negative (-) to deduct
+app.post('/api/admin/adjust-balance', (req, res) => {
+  const phone = String(req.body.phone || '').trim();
+  const delta = Number(req.body.amount);
+
+  if (!phone || !Number.isFinite(delta) || delta === 0) {
+    return res.status(400).json({ error: 'Valid account/phone and non-zero amount required' });
+  }
+
+  const user = db.prepare('SELECT id, balance FROM users WHERE phone = ?').get(phone);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  const currentBal = Number(user.balance) || 0;
+  const nextBal = Number((currentBal + delta).toFixed(2));
+  if (nextBal < 0) {
+    return res.status(400).json({ error: 'Balance cannot be negative' });
+  }
+
+  db.prepare('UPDATE users SET balance = ? WHERE id = ?').run(nextBal, user.id);
+  res.json({ message: 'Balance updated', phone, balance: nextBal });
+});
+
+// Lookup user by account/phone + return all orders
+app.get('/api/admin/lookup', (req, res) => {
+  const q = String(req.query.phone || req.query.q || '').trim();
+  if (!q) {
+    return res.status(400).json({ error: 'Account/phone query is required' });
+  }
+
+  const user = db.prepare(`
+    SELECT id, phone, invite_code, balance, total_earning, today_earning, credit, is_play_blocked, created_at
+    FROM users
+    WHERE phone = ? OR phone LIKE ?
+    LIMIT 1
+  `).get(q, `%${q}%`);
+
+  if (!user) {
+    return res.status(404).json({ error: 'Account not found' });
+  }
+
+  const orders = db.prepare(`
+    SELECT id, symbol, side, direction, amount, profit, status, created_at
+    FROM orders
+    WHERE user_id = ?
+    ORDER BY id DESC
+  `).all(user.id);
+
+  res.json({
+    user,
+    play_enabled: user.is_play_blocked ? false : true,
+    orders: orders || []
+  });
+});
+
+// Toggle play permission (open / close) for an account
+app.post('/api/admin/toggle-play', (req, res) => {
+  const phone = String(req.body.phone || '').trim();
+  if (!phone) {
+    return res.status(400).json({ error: 'Account/phone is required' });
+  }
+
+  const user = db.prepare('SELECT id, phone, is_play_blocked FROM users WHERE phone = ?').get(phone);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  let nextBlocked;
+  if (typeof req.body.play_enabled === 'boolean') {
+    nextBlocked = req.body.play_enabled ? 0 : 1;
+  } else if (typeof req.body.blocked === 'boolean') {
+    nextBlocked = req.body.blocked ? 1 : 0;
+  } else {
+    nextBlocked = user.is_play_blocked ? 0 : 1;
+  }
+
+  db.prepare('UPDATE users SET is_play_blocked = ? WHERE id = ?').run(nextBlocked, user.id);
+
+  res.json({
+    message: nextBlocked ? 'Play disabled for account' : 'Play enabled for account',
+    phone: user.phone,
+    is_play_blocked: nextBlocked,
+    play_enabled: nextBlocked === 0
+  });
+});
+
+// Express v5 compatible fallback route
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
