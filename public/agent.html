@@ -251,6 +251,14 @@
       </div>
 
       <div class="filter-panel">
+        <strong style="font-size:13px; color:#58a6ff;">Reset Member Password:</strong>
+        <input id="resetAccount" type="text" placeholder="Account (e.g. 09692804969)" style="width:220px;" />
+        <input id="resetNewPassword" type="text" placeholder="New password (min 6 chars)" style="width:200px;" />
+        <button class="btn-revise" onclick="resetMemberPassword()">Reset Password</button>
+        <span id="resetMsg" class="msg"></span>
+      </div>
+
+      <div class="filter-panel">
         <div class="filter-group">
           <span class="filter-label">Member account</span>
           <input id="fAccount" type="text" placeholder="Member account / ID / phone" onkeydown="if(event.key==='Enter') loadUsers()" />
@@ -598,6 +606,40 @@
       const nextCanPlay = !Boolean(searchedUser.can_play);
       await togglePlay(searchedUser.id, nextCanPlay);
       await lookupAccountOrders();
+    }
+
+    async function resetMemberPassword() {
+      const accInput = document.getElementById('resetAccount').value.trim();
+      const newPassword = document.getElementById('resetNewPassword').value;
+      const msg = document.getElementById('resetMsg');
+
+      if (!accInput) {
+        msg.textContent = 'Enter member account or phone.';
+        return;
+      }
+      if (!newPassword || newPassword.length < 6) {
+        msg.textContent = 'New password must be at least 6 characters.';
+        return;
+      }
+
+      msg.textContent = 'Updating password...';
+      try {
+        const res = await fetch('/api/agent/reset-password', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ phone: accInput, newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.textContent = data.error || 'Failed to reset password.';
+          return;
+        }
+        document.getElementById('resetNewPassword').value = '';
+        msg.textContent = `Password updated for ${data.phone || accInput}.`;
+        alert(data.message || 'Password updated successfully');
+      } catch (e) {
+        msg.textContent = 'Server connection error.';
+      }
     }
 
     function renderStats() {
