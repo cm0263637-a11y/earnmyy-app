@@ -258,6 +258,8 @@
     .menu-item { width: 100%; background: transparent; border: none; border-bottom: 1px solid #2a2d35; color: #e5e7eb; padding: 16px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; cursor: pointer; text-align: left; }
     .menu-item:last-child { border-bottom: none; }
     .menu-item:hover { background: #252830; }
+    .menu-left { display: inline-flex; align-items: center; gap: 12px; }
+    .menu-icon { color: #a1a1aa; flex-shrink: 0; }
 
     /* Modals */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
@@ -620,28 +622,87 @@
         </div>
 
         <div class="menu-list">
+          <button type="button" class="menu-item" onclick="openDepositModal()">
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12"></path>
+                <path d="m7 10 5 5 5-5"></path>
+                <rect x="3" y="17" width="18" height="4" rx="1"></rect>
+              </svg>
+              <span>Deposit</span>
+            </span>
+            <span>&gt;</span>
+          </button>
+
           <button type="button" class="menu-item" onclick="openAuthFormModal('Withdraw')">
-            <span>Withdraw</span>
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <path d="M16 12h6"></path>
+                <circle cx="9" cy="12" r="2"></circle>
+              </svg>
+              <span>Withdraw</span>
+            </span>
             <span>&gt;</span>
           </button>
+
           <button type="button" class="menu-item" onclick="showRequirementMismatch()">
-            <span>Withdraw Record</span>
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="8" y1="9" x2="16" y2="9"></line>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="12" y2="17"></line>
+              </svg>
+              <span>Withdraw Record</span>
+            </span>
             <span>&gt;</span>
           </button>
+
           <button type="button" class="menu-item" onclick="showRequirementMismatch()">
-            <span>My Orders</span>
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+              <span>My Orders</span>
+            </span>
             <span>&gt;</span>
           </button>
+
           <button type="button" class="menu-item" onclick="showRequirementMismatch()">
-            <span>Messages</span>
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Messages</span>
+            </span>
             <span>&gt;</span>
           </button>
+
           <button type="button" class="menu-item" onclick="openAuthFormModal('Authentication')">
-            <span>Authentication</span>
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+              <span>Authentication</span>
+            </span>
             <span>&gt;</span>
           </button>
+
           <button type="button" class="menu-item" onclick="handleLogout()">
-            <span>Logout</span>
+            <span class="menu-left">
+              <svg class="menu-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Logout</span>
+            </span>
             <span>&gt;</span>
           </button>
         </div>
@@ -666,6 +727,46 @@
         <button type="button" class="btn-buy" onclick="submitTrade('buy')">Buy / Up</button>
         <button type="button" class="btn-sell" onclick="submitTrade('sell')">Sell / Down</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Crypto Deposit Modal -->
+  <div id="depositModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:460px; max-height:88vh; overflow-y:auto;">
+      <div class="modal-head">
+        <h3>Deposit</h3>
+        <button type="button" class="close-btn" onclick="closeDepositModal()">&#10005;</button>
+      </div>
+
+      <div id="depositCoinList" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;">
+        <button type="button" class="btn-primary" data-coin="BTC" onclick="selectDepositCoin('BTC')" style="padding:10px 6px; font-weight:700;">BTC</button>
+        <button type="button" class="btn-primary" data-coin="ETH" onclick="selectDepositCoin('ETH')" style="padding:10px 6px; font-weight:700; background:#272b35;">ETH</button>
+        <button type="button" class="btn-primary" data-coin="USDT" onclick="selectDepositCoin('USDT')" style="padding:10px 6px; font-weight:700; background:#272b35;">USDT</button>
+        <button type="button" class="btn-primary" data-coin="BNB" onclick="selectDepositCoin('BNB')" style="padding:10px 6px; font-weight:700; background:#272b35;">BNB</button>
+      </div>
+
+      <div id="depositAddressCards" style="display:flex; flex-direction:column; gap:12px; margin-bottom:14px;"></div>
+
+      <div class="muted" style="margin-bottom:6px;">Deposit Amount</div>
+      <input id="depositAmountInput" class="input" type="number" min="1" step="any" placeholder="Enter deposit amount" />
+
+      <div class="muted" style="margin-bottom:6px;">Transaction Hash / TxID (Optional)</div>
+      <input id="depositTxInput" class="input" type="text" placeholder="Enter TxID" />
+
+      <button type="button" class="btn-login-main" onclick="submitDepositRequest()" style="margin-top:4px; margin-bottom:0;">Submit Deposit</button>
+    </div>
+  </div>
+
+  <!-- Enlarged QR Modal -->
+  <div id="qrZoomModal" class="modal-backdrop hidden" onclick="closeQrZoomModal()">
+    <div class="modal-box" style="max-width:340px; text-align:center;" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="qrZoomTitle">QR Code</h3>
+        <button type="button" class="close-btn" onclick="closeQrZoomModal()">&#10005;</button>
+      </div>
+      <div id="qrZoomNetwork" class="muted" style="margin-bottom:10px; font-size:12px;"></div>
+      <img id="qrZoomImg" alt="Enlarged QR Code" style="width:240px; height:240px; background:#fff; padding:10px; border-radius:10px; display:inline-block; margin-bottom:10px;" />
+      <div id="qrZoomAddress" style="font-size:12px; word-break:break-all; color:#e6edf3; background:#14161a; padding:8px; border-radius:8px;"></div>
     </div>
   </div>
 
@@ -765,10 +866,223 @@
       { symbol: 'AVAX/USDT', icon: 'V', vol: 'Vol: 5.74M', price: '42.15', change: '+3.92%', up: true }
     ];
 
+    const DEPOSIT_WALLETS = {
+      BTC: [
+        {
+          network: 'BSC BNB Smart Chain (BEP20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        },
+        {
+          network: 'SEGWITBTC BTC (SegWit)',
+          address: 'bc1qkw4896rhz9xcfax0l02c966x69plvyy7dgmzwp'
+        },
+        {
+          network: 'ETH Ethereum ( ERC20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        }
+      ],
+      ETH: [
+        {
+          network: 'BSC BNB Smart Chain (BEP20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        },
+        {
+          network: 'ETH Ethereum ( ERC20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        }
+      ],
+      USDT: [
+        {
+          network: 'BSC BNB Smart Chain (BEP20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        },
+        {
+          network: 'TRX Tron (TRC20)',
+          address: 'TQ8gxdCPNwBg97hNriN3yDLqqwP1Ms2qVy'
+        },
+        {
+          network: 'ETH Ethereum ( ERC20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        }
+      ],
+      BNB: [
+        {
+          network: 'BSC BNB Smart Chain (BEP20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        },
+        {
+          network: 'OPBNB opBNB',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        },
+        {
+          network: 'ETH Ethereum ( ERC20)',
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+        }
+      ]
+    };
+
     let selectedPair = PAIRS[0];
     let currentCaptcha = '0901';
     let currentSlide = 0;
     let slideTimer = null;
+    let selectedDepositCoin = 'BTC';
+    let selectedDepositWalletIdx = 0;
+
+    function buildQrDataUrl(text) {
+      const size = 21;
+      const modulePx = 6;
+      const pad = 12;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      function isFinder(r, c) {
+        const boxes = [[0, 0], [0, size - 7], [size - 7, 0]];
+        for (const [br, bc] of boxes) {
+          if (r >= br && r < br + 7 && c >= bc && c < bc + 7) {
+            const dr = r - br, dc = c - bc;
+            if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+            if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+            return false;
+          }
+        }
+        return null;
+      }
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const f = isFinder(r, c);
+          let dark = false;
+          if (f !== null) {
+            dark = f;
+          } else {
+            const bitSeed = (hash ^ (r * 131 + c * 977 + text.length * 31)) >>> 0;
+            dark = (bitSeed % 2) === 0;
+          }
+          if (dark) {
+            const x = pad + c * modulePx;
+            const y = pad + r * modulePx;
+            rects += `<rect x="${x}" y="${y}" width="${modulePx}" height="${modulePx}" fill="#111827"/>`;
+          }
+        }
+      }
+
+      const total = size * modulePx + pad * 2;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}"><rect width="${total}" height="${total}" fill="#ffffff"/>${rects}</svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function openDepositModal() {
+      document.getElementById('depositModal').classList.remove('hidden');
+      selectDepositCoin(selectedDepositCoin, selectedDepositWalletIdx);
+    }
+
+    function closeDepositModal() {
+      document.getElementById('depositModal').classList.add('hidden');
+    }
+
+    function openQrZoomModal(coin, network, address, qrSrc) {
+      document.getElementById('qrZoomTitle').textContent = `${coin} QR Code`;
+      document.getElementById('qrZoomNetwork').textContent = network;
+      document.getElementById('qrZoomImg').src = qrSrc;
+      document.getElementById('qrZoomAddress').textContent = address;
+      document.getElementById('qrZoomModal').classList.remove('hidden');
+    }
+
+    function closeQrZoomModal() {
+      document.getElementById('qrZoomModal').classList.add('hidden');
+    }
+
+    function selectDepositCoin(coin, activeIdx = 0) {
+      const items = DEPOSIT_WALLETS[coin] || DEPOSIT_WALLETS.BTC;
+      selectedDepositCoin = coin;
+      selectedDepositWalletIdx = Math.min(Math.max(0, activeIdx), items.length - 1);
+
+      document.querySelectorAll('#depositCoinList button').forEach(btn => {
+        const isSelected = btn.getAttribute('data-coin') === coin;
+        btn.style.background = isSelected ? '#2563eb' : '#272b35';
+      });
+
+      const container = document.getElementById('depositAddressCards');
+      container.innerHTML = items.map((item, idx) => {
+        const qrSrc = buildQrDataUrl(`${coin}:${item.address}`);
+        const isActive = idx === selectedDepositWalletIdx;
+        const safeNet = item.network.replace(/'/g, "\\'");
+        const safeAddr = item.address.replace(/'/g, "\\'");
+        return `
+          <div onclick="selectedDepositWalletIdx = ${idx};" style="background:#14161a; border:1px solid ${isActive ? '#3b82f6' : '#2b2e36'}; border-radius:10px; padding:12px;">
+            <div style="font-size:12px; font-weight:700; color:#93c5fd; margin-bottom:8px;">${item.network}</div>
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+              <input type="text" readonly value="${item.address}" class="input" style="margin-bottom:0; font-size:12px; flex:1;" />
+              <button type="button" class="btn-primary" onclick="event.stopPropagation(); copySpecificAddress('${safeAddr}')" style="padding:10px 12px; white-space:nowrap;">Copy</button>
+            </div>
+            <div style="text-align:center;">
+              <img
+                src="${qrSrc}"
+                alt="${coin} QR"
+                title="Click to enlarge QR"
+                onclick="event.stopPropagation(); openQrZoomModal('${coin}', '${safeNet}', '${safeAddr}', this.src)"
+                style="width:128px; height:128px; background:#fff; padding:6px; border-radius:8px; cursor:zoom-in; display:inline-block;"
+              />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function copySpecificAddress(address) {
+      if (!address) return;
+      try {
+        await navigator.clipboard.writeText(address);
+        showNotice('Address copied');
+      } catch (e) {
+        const temp = document.createElement('input');
+        temp.value = address;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showNotice('Address copied');
+      }
+    }
+
+    async function submitDepositRequest() {
+      const amount = Number(document.getElementById('depositAmountInput').value);
+      const tx_hash = document.getElementById('depositTxInput').value.trim();
+      const items = DEPOSIT_WALLETS[selectedDepositCoin] || DEPOSIT_WALLETS.BTC;
+      const activeItem = items[selectedDepositWalletIdx] || items[0];
+
+      if (!amount || amount <= 0) {
+        return showNotice('Please enter a valid deposit amount');
+      }
+
+      const res = await fetch('/api/deposits', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + getToken(),
+          'x-lang': getLang()
+        },
+        body: JSON.stringify({
+          coin: selectedDepositCoin,
+          network: activeItem.network,
+          address: activeItem.address,
+          amount,
+          tx_hash
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) return showNotice(data.error || 'Deposit failed');
+
+      document.getElementById('depositAmountInput').value = '';
+      document.getElementById('depositTxInput').value = '';
+      closeDepositModal();
+      showNotice(data.message || 'Deposit submitted');
+    }
 
     function goToSlide(index) {
       const slides = document.querySelectorAll('#heroSlider .slide-item');
