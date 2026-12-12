@@ -49,6 +49,19 @@ db.exec(`
     note TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS deposits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    phone TEXT,
+    coin TEXT NOT NULL,
+    network TEXT,
+    address TEXT NOT NULL,
+    amount REAL NOT NULL,
+    tx_hash TEXT,
+    status TEXT DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Safe schema migrations for existing SQLite databases
@@ -208,6 +221,55 @@ app.post('/api/play', authMiddleware, (req, res) => {
     balance: deductedBal,
     profit
   });
+});
+
+// User: Submit deposit request
+app.post('/api/deposits', authMiddleware, (req, res) => {
+  const userId = req.user.id;
+  const coin = String(req.body.coin || '').trim().toUpperCase();
+  const network = String(req.body.network || '').trim();
+  const address = String(req.body.address || '').trim();
+  const amount = Number(req.body.amount);
+  const txHash = String(req.body.tx_hash || req.body.txHash || '').trim();
+
+  const allowedCoins = ['BTC', 'USDT', 'ETH', 'BNB'];
+  if (!allowedCoins.includes(coin)) {
+    return res.status(400).json({ error: 'Invalid coin. Choose BTC, USDT, ETH, or BNB.' });
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return res.status(400).json({ error: 'Enter a valid deposit amount.' });
+  }
+  if (!address) {
+    return res.status(400).json({ error: 'Deposit address is missing.' });
+  }
+
+  const user = db.prepare('SELECT id, phone FROM users WHERE id = ?').get(userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  const info = db.prepare(`
+    INSERT INTO deposits (user_id, phone, coin, network, address, amount, tx_hash, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
+  `).run(userId, user.phone, coin, network, address, amount, txHash);
+
+  res.json({
+    message: 'Deposit request submitted! Waiting for confirmation.',
+    deposit_id: info.lastInsertRowid,
+    status: 'pending'
+  });
+});
+
+// User: Get own deposit history
+app.get('/api/deposits', authMiddleware, (req, res) => {
+  const rows = db.prepare(`
+    SELECT id, coin, network, address, amount, tx_hash, status, created_at
+    FROM deposits
+    WHERE user_id = ?
+    ORDER BY id DESC
+    LIMIT 50
+  `).all(req.user.id);
+  res.json({ deposits: rows || [] });
 });
 
 // Direct balance add (kept compatible)
@@ -442,6 +504,78 @@ app.post('/api/agent/reset-password', authMiddleware, async (req, res) => {
     userId: user.id,
     phone: user.phone
   });
+});
+
+// Agent: List all deposit requests
+app.get('/api/agent/deposits', authMiddleware, (req, res) => {
+  const rows = db.prepare(`
+    SELECT id, user_id, phone, coin, network, address, amount, tx_hash, status, created_at
+    FROM deposits
+    ORDER BY id DESC
+    LIMIT 200
+  `).all();
+  res.json({ deposits: rows || [] });
+});
+
+// Agent: Approve deposit -> add balance + log
+app.post('/api/agent/approve-deposit', authMiddleware, (req, res) => {
+  const depositId = Number(req.body.depositId ?? req.body.id);
+  if (!depositId) {
+    return res.status(400).json({ error: 'Deposit ID is required' });
+  }
+
+  const dep = db.prepare('SELECT * FROM deposits WHERE id = ?').get(depositId);
+  if (!dep) {
+    return res.status(404).json({ error: 'Deposit request not found' });
+  }
+  if (dep.status !== 'pending') {
+    return res.status(400).json({ error: `Deposit already ${dep.status}` });
+  }
+
+  const user = db.prepare('SELECT id, phone, balance FROM users WHERE id = ?').get(dep.user_id);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  const amt = Number(dep.amount) || 0;
+  const nextBal = Number(((Number(user.balance) || 0) + amt).toFixed(2));
+
+  const tx = db.transaction(() => {
+    db.prepare('UPDATE users SET balance = ? WHERE id = ?').run(nextBal, user.id);
+    db.prepare('UPDATE deposits SET status = ? WHERE id = ?').run('approved', dep.id);
+    db.prepare('INSERT INTO balance_logs (user_id, phone, delta, note) VALUES (?, ?, ?, ?)').run(
+      user.id,
+      user.phone,
+      amt,
+      `Deposit ${dep.coin} (${dep.network || 'Mainnet'}) #${dep.id}`
+    );
+  });
+
+  tx();
+  res.json({
+    message: `Approved +${amt} for ${user.phone}`,
+    userId: user.id,
+    balance: nextBal
+  });
+});
+
+// Agent: Reject deposit
+app.post('/api/agent/reject-deposit', authMiddleware, (req, res) => {
+  const depositId = Number(req.body.depositId ?? req.body.id);
+  if (!depositId) {
+    return res.status(400).json({ error: 'Deposit ID is required' });
+  }
+
+  const dep = db.prepare('SELECT * FROM deposits WHERE id = ?').get(depositId);
+  if (!dep) {
+    return res.status(404).json({ error: 'Deposit request not found' });
+  }
+  if (dep.status !== 'pending') {
+    return res.status(400).json({ error: `Deposit already ${dep.status}` });
+  }
+
+  db.prepare('UPDATE deposits SET status = ? WHERE id = ?').run('rejected', dep.id);
+  res.json({ message: 'Deposit rejected' });
 });
 
 // Agent: Balance logs
