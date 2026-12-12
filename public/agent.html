@@ -231,8 +231,8 @@
   <div id="loginView" class="login-card">
     <div class="login-banner">Employee Login</div>
     <div class="login-body">
-      <input id="loginAccount" type="text" placeholder="Agent / Employee Account" />
-      <input id="loginPassword" type="password" placeholder="Password" />
+      <input id="loginAccount" type="text" placeholder="Agent / Employee Account" onkeydown="if(event.key==='Enter') loginAgent()" />
+      <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') loginAgent()" />
       <button class="btn-red" style="width:100%;" onclick="loginAgent()">Sure</button>
       <div id="loginMsg" class="msg"></div>
     </div>
@@ -560,8 +560,8 @@
               <td>${earn}</td>
               <td>
                 <div class="ops">
-                  <button class="btn-revise" onclick='openRevise(${JSON.stringify(u)})'>Revise</button>
-                  <button class="btn-sub" onclick="togglePlay(${u.id}, ${!canPlay})">${canPlay ? 'Freeze' : 'Enable'}</button>
+                  <button class="btn-revise" onclick="openReviseById(${Number(u.id)})">Revise</button>
+                  <button class="btn-sub" onclick="togglePlay(${Number(u.id)}, ${!canPlay})">${canPlay ? 'Freeze' : 'Enable'}</button>
                 </div>
               </td>
             </tr>
@@ -761,8 +761,8 @@
             <td>
               ${d.status === 'pending' ? `
                 <div style="display:flex; gap:6px;">
-                  <button class="btn-green" style="padding:4px 9px; font-size:12px;" onclick="approveDeposit(${d.id})">Approve</button>
-                  <button class="btn-red" style="padding:4px 9px; font-size:12px;" onclick="rejectDeposit(${d.id})">Reject</button>
+                  <button class="btn-green" style="padding:4px 9px; font-size:12px;" onclick="approveDeposit(${Number(d.id)})">Approve</button>
+                  <button class="btn-red" style="padding:4px 9px; font-size:12px;" onclick="rejectDeposit(${Number(d.id)})">Reject</button>
                 </div>
               ` : '-'}
             </td>
@@ -794,6 +794,12 @@
       const data = await res.json();
       alert(data.message || data.error || 'Done');
       loadDeposits();
+    }
+
+    function openReviseById(userId) {
+      const user = allUsers.find(u => Number(u.id) === Number(userId));
+      if (!user) return;
+      openRevise(user);
     }
 
     function openRevise(user) {
