@@ -765,7 +765,7 @@
         <button type="button" class="close-btn" onclick="closeQrZoomModal()">&#10005;</button>
       </div>
       <div id="qrZoomNetwork" class="muted" style="margin-bottom:10px; font-size:12px;"></div>
-      <img id="qrZoomImg" alt="Enlarged QR Code" style="width:240px; height:240px; object-fit:contain; background:#fff; padding:8px; border-radius:10px; display:inline-block; margin-bottom:10px;" />
+      <img id="qrZoomImg" alt="Enlarged QR Code" onerror="this.style.opacity='0.35'" style="width:240px; height:240px; object-fit:contain; background:#fff; padding:8px; border-radius:10px; display:inline-block; margin-bottom:10px;" />
       <div id="qrZoomAddress" style="font-size:12px; word-break:break-all; color:#e6edf3; background:#14161a; padding:8px; border-radius:8px;"></div>
     </div>
   </div>
@@ -866,7 +866,7 @@
       { symbol: 'AVAX/USDT', icon: 'V', vol: 'Vol: 5.74M', price: '42.15', change: '+3.92%', up: true }
     ];
 
-const DEPOSIT_WALLETS = {
+    const DEPOSIT_WALLETS = {
       BTC: [
         {
           network: 'BSC BNB Smart Chain (BEP20)',
@@ -941,7 +941,7 @@ const DEPOSIT_WALLETS = {
 
     function openDepositModal() {
       document.getElementById('depositModal').classList.remove('hidden');
-      selectDepositCoin(selectedDepositCoin, selectedDepositWalletIdx);
+      selectDepositCoin('BTC', 0);
     }
 
     function closeDepositModal() {
@@ -951,7 +951,9 @@ const DEPOSIT_WALLETS = {
     function openQrZoomModal(coin, network, address, qrSrc) {
       document.getElementById('qrZoomTitle').textContent = `${coin} QR Code`;
       document.getElementById('qrZoomNetwork').textContent = network;
-      document.getElementById('qrZoomImg').src = qrSrc;
+      const zoomImg = document.getElementById('qrZoomImg');
+      zoomImg.style.opacity = '1';
+      zoomImg.src = qrSrc;
       document.getElementById('qrZoomAddress').textContent = address;
       document.getElementById('qrZoomModal').classList.remove('hidden');
     }
@@ -989,6 +991,7 @@ const DEPOSIT_WALLETS = {
                 src="${qrSrc}"
                 alt="${coin} ${item.network} QR"
                 title="Click to enlarge QR"
+                onerror="this.style.opacity='0.35'"
                 onclick="event.stopPropagation(); openQrZoomModal('${coin}', '${safeNet}', '${safeAddr}', '${safeQr}')"
                 style="width:156px; height:196px; object-fit:contain; background:#fff; padding:6px; border-radius:8px; cursor:zoom-in; display:inline-block;"
               />
