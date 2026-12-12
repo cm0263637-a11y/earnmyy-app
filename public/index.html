@@ -765,7 +765,7 @@
         <button type="button" class="close-btn" onclick="closeQrZoomModal()">&#10005;</button>
       </div>
       <div id="qrZoomNetwork" class="muted" style="margin-bottom:10px; font-size:12px;"></div>
-      <img id="qrZoomImg" alt="Enlarged QR Code" style="width:240px; height:240px; background:#fff; padding:10px; border-radius:10px; display:inline-block; margin-bottom:10px;" />
+      <img id="qrZoomImg" alt="Enlarged QR Code" style="width:240px; height:240px; object-fit:contain; background:#fff; padding:8px; border-radius:10px; display:inline-block; margin-bottom:10px;" />
       <div id="qrZoomAddress" style="font-size:12px; word-break:break-all; color:#e6edf3; background:#14161a; padding:8px; border-radius:8px;"></div>
     </div>
   </div>
@@ -870,53 +870,64 @@
       BTC: [
         {
           network: 'BSC BNB Smart Chain (BEP20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/btc-bep20.png'
         },
         {
           network: 'SEGWITBTC BTC (SegWit)',
-          address: 'bc1qkw4896rhz9xcfax0l02c966x69plvyy7dgmzwp'
+          address: 'bc1qkw4896rhz9xcfax0l02c966x69plvyy7dgmzwp',
+          qrImage: '/qr/btc-segwit.png'
         },
         {
           network: 'ETH Ethereum ( ERC20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/btc-erc20.png'
         }
       ],
       ETH: [
         {
           network: 'BSC BNB Smart Chain (BEP20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/eth-bep20.jpg'
         },
         {
           network: 'ETH Ethereum ( ERC20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/eth-erc20.png'
         }
       ],
       USDT: [
         {
           network: 'BSC BNB Smart Chain (BEP20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/usdt-bep20.png'
         },
         {
           network: 'TRX Tron (TRC20)',
-          address: 'TQ8gxdCPNwBg97hNriN3yDLqqwP1Ms2qVy'
+          address: 'TQ8gxdCPNwBg97hNriN3yDLqqwP1Ms2qVy',
+          qrImage: '/qr/usdt-trc20.png'
         },
         {
           network: 'ETH Ethereum ( ERC20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/usdt-erc20.jpg'
         }
       ],
       BNB: [
         {
           network: 'BSC BNB Smart Chain (BEP20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/bnb-bep20.png'
         },
         {
           network: 'OPBNB opBNB',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/bnb-opbnb.png'
         },
         {
           network: 'ETH Ethereum ( ERC20)',
-          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0'
+          address: '0x85b70ad8a7b8ef6c7dd4c2e645e8d1d19d4c58f0',
+          qrImage: '/qr/bnb-erc20.jpg'
         }
       ]
     };
@@ -927,53 +938,6 @@
     let slideTimer = null;
     let selectedDepositCoin = 'BTC';
     let selectedDepositWalletIdx = 0;
-
-    function buildQrDataUrl(text) {
-      const size = 21;
-      const modulePx = 6;
-      const pad = 12;
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      function isFinder(r, c) {
-        const boxes = [[0, 0], [0, size - 7], [size - 7, 0]];
-        for (const [br, bc] of boxes) {
-          if (r >= br && r < br + 7 && c >= bc && c < bc + 7) {
-            const dr = r - br, dc = c - bc;
-            if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
-            if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
-            return false;
-          }
-        }
-        return null;
-      }
-
-      let rects = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const f = isFinder(r, c);
-          let dark = false;
-          if (f !== null) {
-            dark = f;
-          } else {
-            const bitSeed = (hash ^ (r * 131 + c * 977 + text.length * 31)) >>> 0;
-            dark = (bitSeed % 2) === 0;
-          }
-          if (dark) {
-            const x = pad + c * modulePx;
-            const y = pad + r * modulePx;
-            rects += `<rect x="${x}" y="${y}" width="${modulePx}" height="${modulePx}" fill="#111827"/>`;
-          }
-        }
-      }
-
-      const total = size * modulePx + pad * 2;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}"><rect width="${total}" height="${total}" fill="#ffffff"/>${rects}</svg>`;
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-    }
 
     function openDepositModal() {
       document.getElementById('depositModal').classList.remove('hidden');
@@ -1008,10 +972,11 @@
 
       const container = document.getElementById('depositAddressCards');
       container.innerHTML = items.map((item, idx) => {
-        const qrSrc = buildQrDataUrl(`${coin}:${item.address}`);
+        const qrSrc = item.qrImage;
         const isActive = idx === selectedDepositWalletIdx;
         const safeNet = item.network.replace(/'/g, "\\'");
         const safeAddr = item.address.replace(/'/g, "\\'");
+        const safeQr = qrSrc.replace(/'/g, "\\'");
         return `
           <div onclick="selectedDepositWalletIdx = ${idx};" style="background:#14161a; border:1px solid ${isActive ? '#3b82f6' : '#2b2e36'}; border-radius:10px; padding:12px;">
             <div style="font-size:12px; font-weight:700; color:#93c5fd; margin-bottom:8px;">${item.network}</div>
@@ -1022,10 +987,10 @@
             <div style="text-align:center;">
               <img
                 src="${qrSrc}"
-                alt="${coin} QR"
+                alt="${coin} ${item.network} QR"
                 title="Click to enlarge QR"
-                onclick="event.stopPropagation(); openQrZoomModal('${coin}', '${safeNet}', '${safeAddr}', this.src)"
-                style="width:128px; height:128px; background:#fff; padding:6px; border-radius:8px; cursor:zoom-in; display:inline-block;"
+                onclick="event.stopPropagation(); openQrZoomModal('${coin}', '${safeNet}', '${safeAddr}', '${safeQr}')"
+                style="width:156px; height:196px; object-fit:contain; background:#fff; padding:6px; border-radius:8px; cursor:zoom-in; display:inline-block;"
               />
             </div>
           </div>
