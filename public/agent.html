@@ -218,6 +218,7 @@
         <button class="nav-tab active" onclick="switchTab('subordinates', this)">My subordinates</button>
         <button class="nav-tab" onclick="switchTab('suborders', this)">Sub-orders</button>
         <button class="nav-tab" onclick="switchTab('payment', this)">Payment Orders</button>
+        <button class="nav-tab" onclick="switchTab('deposits', this)">Deposits</button>
       </div>
     </div>
     <div class="nav-right">
@@ -378,6 +379,31 @@
       </div>
     </div>
 
+    <!-- 5. Deposits -->
+    <div id="tab-deposits" class="tab-panel" style="display:none;">
+      <div class="filter-panel" style="justify-content:space-between;">
+        <h3 style="margin:0;">Crypto Deposit Requests</h3>
+        <button class="btn-revise" onclick="loadDeposits()">Refresh</button>
+      </div>
+      <div id="depositsMsg" class="msg" style="margin-bottom:10px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Account</th>
+              <th>Coin / Network</th>
+              <th>Amount</th>
+              <th>TxID</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="depositsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
   <!-- Revise Modal -->
@@ -475,6 +501,7 @@
 
       if (tabName === 'mydata') renderStats();
       if (tabName === 'suborders' || tabName === 'payment') loadBalanceLogs();
+      if (tabName === 'deposits') loadDeposits();
     }
 
     function resetFilters() {
@@ -704,6 +731,69 @@
           <td>${r.created_at || ''}</td>
         </tr>
       `).join('');
+    }
+
+    async function loadDeposits() {
+      const msg = document.getElementById('depositsMsg');
+      const tbody = document.getElementById('depositsBody');
+      msg.textContent = 'Loading deposit requests...';
+
+      try {
+        const res = await fetch('/api/agent/deposits', { headers: headers() });
+        const data = await res.json();
+        const list = Array.isArray(data.deposits) ? data.deposits : [];
+
+        if (!list.length) {
+          msg.textContent = 'No deposit requests yet.';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#8b949e;">No deposit requests</td></tr>';
+          return;
+        }
+
+        msg.textContent = `Total deposit requests: ${list.length}`;
+        tbody.innerHTML = list.map(d => `
+          <tr>
+            <td>#${d.id}</td>
+            <td>${d.phone || ('User #' + d.user_id)}</td>
+            <td><strong>${d.coin}</strong> (${d.network || '-'})</td>
+            <td><strong>${Number(d.amount).toFixed(2)}</strong></td>
+            <td>${d.tx_hash || '-'}</td>
+            <td class="${d.status === 'approved' ? 'st-enable' : (d.status === 'rejected' ? 'st-freeze' : '')}">${d.status}</td>
+            <td>
+              ${d.status === 'pending' ? `
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-green" style="padding:4px 9px; font-size:12px;" onclick="approveDeposit(${d.id})">Approve</button>
+                  <button class="btn-red" style="padding:4px 9px; font-size:12px;" onclick="rejectDeposit(${d.id})">Reject</button>
+                </div>
+              ` : '-'}
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        msg.textContent = 'Failed to load deposits.';
+      }
+    }
+
+    async function approveDeposit(depositId) {
+      const res = await fetch('/api/agent/approve-deposit', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ depositId })
+      });
+      const data = await res.json();
+      alert(data.message || data.error || 'Done');
+      loadDeposits();
+      loadUsers();
+    }
+
+    async function rejectDeposit(depositId) {
+      const res = await fetch('/api/agent/reject-deposit', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ depositId })
+      });
+      const data = await res.json();
+      alert(data.message || data.error || 'Done');
+      loadDeposits();
     }
 
     function openRevise(user) {
