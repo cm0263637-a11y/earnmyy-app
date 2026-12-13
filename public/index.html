@@ -8,16 +8,15 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #141517; color: #f3f4f6; min-height: 100vh; padding-bottom: 82px; }
     .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-    .top-bar { display: flex; justify-content: center; align-items: center; padding: 12px 4px 16px; border-bottom: 1px solid #24262b; margin-bottom: 16px; }
-    .top-title { font-size: 21px; font-weight: 700; color: #ffffff; text-align: center; width: 100%; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px 16px; border-bottom: 1px solid #24262b; margin-bottom: 16px; gap: 8px; }
+    .top-title { font-size: 21px; font-weight: 700; color: #ffffff; text-align: center; flex: 1; }
     .muted { color: #9ca3af; font-size: 13px; }
     .card { background: #1e2025; border: 1px solid #2b2e36; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
 
     .auth-wrap { max-width: 440px; margin: 0 auto; padding-top: 8px; }
     .auth-top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 18px; }
-    .globe-btn, .back-btn { background: transparent; border: none; color: #d1d5db; font-size: 20px; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
-    .globe-btn { color: #3b82f6; display: flex; align-items: center; gap: 6px; }
-    .globe-btn:hover, .back-btn:hover { background: #22252d; color: #ffffff; }
+    .back-btn { background: transparent; border: none; color: #d1d5db; font-size: 20px; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+    .back-btn:hover { background: #22252d; color: #ffffff; }
     .brand-hero { text-align: center; margin: 12px 0 28px; }
     .brand-gradient {
       font-size: 40px; line-height: 1.08; font-weight: 800;
@@ -134,7 +133,14 @@
     .btn-auth-submit:hover { background: #2563eb; }
 
     .input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #323640; background: #14161a; color: #fff; margin-bottom: 10px; font-size: 14px; }
-    .lang-select { background: #1e2025; color: #fff; border: 1px solid #323640; border-radius: 6px; padding: 4px 7px; font-size: 12px; }
+
+    .lang-switcher { position: relative; display: inline-flex; align-items: center; z-index: 120; flex-shrink: 0; }
+    .lang-btn { background: #1b2028; color: #ffffff; border: 1px solid #333b48; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; line-height: 1.2; }
+    .lang-btn:hover { border-color: #3b82f6; }
+    .lang-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; min-width: 165px; background: #23272e; border: 1px solid #363c47; border-radius: 8px; padding: 6px 0; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65); z-index: 200; text-align: left; }
+    .lang-menu.open { display: block; }
+    .lang-item { width: 100%; background: transparent; border: none; color: #f3f4f6; text-align: left; padding: 8px 14px; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .lang-item:hover, .lang-item.active { background: #323842; color: #60a5fa; }
 
     .bottom-nav-wrap { position: fixed; bottom: 0; left: 0; right: 0; background: #181a1f; border-top: 1px solid #292c34; z-index: 50; }
     .bottom-nav { max-width: 520px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; }
@@ -150,44 +156,15 @@
 
     <div id="authSection" class="auth-wrap">
       <div class="auth-top-bar">
-        <button type="button" class="back-btn" onclick="switchAuthTab('login')" title="Back">&lt;</button>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button type="button" class="globe-btn" onclick="cycleLang()" title="Language">🌐</button>
-          <select id="langSelect" class="lang-select" onchange="setLang(this.value)">
-            <option value="en">EN</option>
-            <option value="de">DE</option>
-            <option value="es">ES</option>
-          </select>
-        </div>
+        <button type="button" class="back-btn" onclick="switchAuthTab('register')" title="Register">&lt;</button>
+        <div id="authLangSlot"></div>
       </div>
 
       <div class="brand-hero">
         <div class="brand-gradient">Crypto<br />Currency</div>
       </div>
 
-      <div id="loginForm">
-        <div class="field-group">
-          <span class="field-label">Account</span>
-          <div class="field-inner">
-            <span class="field-icon" style="color:#6366f1;">👤</span>
-            <input id="loginPhone" class="field-input" type="text" autocomplete="username" />
-          </div>
-        </div>
-
-        <div class="field-group">
-          <span class="field-label">Password</span>
-          <div class="field-inner">
-            <span class="field-icon" style="color:#f59e0b;">🔒</span>
-            <input id="loginPass" class="field-input" type="password" autocomplete="current-password" />
-            <button type="button" class="eye-btn" onclick="togglePassVisibility('loginPass', this)">🙈</button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-login-main" onclick="handleLogin()">Login</button>
-        <button type="button" class="btn-switch-alt" onclick="switchAuthTab('register')">Go To Register</button>
-      </div>
-
-      <div id="registerForm" class="hidden" style="display:none;">
+      <div id="registerForm">
         <div class="field-group">
           <span class="field-label">Account</span>
           <div class="field-inner">
@@ -233,12 +210,36 @@
         <button type="button" class="btn-login-main" onclick="handleRegister()">Register</button>
         <button type="button" class="btn-switch-alt" onclick="switchAuthTab('login')">Go To Login</button>
       </div>
+
+      <div id="loginForm" class="hidden" style="display:none;">
+        <div class="field-group">
+          <span class="field-label">Account</span>
+          <div class="field-inner">
+            <span class="field-icon" style="color:#6366f1;">👤</span>
+            <input id="loginPhone" class="field-input" type="text" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Password</span>
+          <div class="field-inner">
+            <span class="field-icon" style="color:#f59e0b;">🔒</span>
+            <input id="loginPass" class="field-input" type="password" autocomplete="current-password" />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('loginPass', this)">🙈</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-login-main" onclick="handleLogin()">Login</button>
+        <button type="button" class="btn-switch-alt" onclick="switchAuthTab('register')">Go To Register</button>
+      </div>
     </div>
 
     <div id="appSection" class="hidden">
       <div id="tabHome">
         <div class="top-bar">
+          <span style="width:56px;"></span>
           <div class="top-title">Crypto Currency</div>
+          <div class="app-lang-slot"></div>
         </div>
 
         <div class="hero-slider" id="heroSlider">
@@ -264,7 +265,9 @@
 
       <div id="tabMarket" class="hidden">
         <div class="top-bar">
+          <span style="width:56px;"></span>
           <div class="top-title">Market</div>
+          <div class="app-lang-slot"></div>
         </div>
 
         <div class="section-heading">Market</div>
@@ -273,7 +276,9 @@
 
       <div id="tabAssets" class="hidden">
         <div class="top-bar">
+          <span style="width:56px;"></span>
           <div class="top-title" style="color:#fde047;">Assets</div>
+          <div class="app-lang-slot"></div>
         </div>
 
         <div class="card">
@@ -316,7 +321,9 @@
 
       <div id="tabMy" class="hidden">
         <div class="top-bar">
+          <span style="width:56px;"></span>
           <div class="top-title">My</div>
+          <div class="app-lang-slot"></div>
         </div>
 
         <div class="profile-head">
@@ -607,73 +614,212 @@
     const DEFAULT_INVITE_CODE = '8834';
     const TOKEN_KEY = 'earnmyy_token';
     const USER_CACHE_KEY = 'earnmyy_user_cache';
+    const FIRST_ACCOUNT_KEY = 'earnmyy_first_account';
+    const LANG_STORAGE_KEY = 'earnmyy_selected_lang';
 
-    const MISMATCH_BY_LANG = {
-      en: 'Requirements do not match.',
-      de: 'Anforderungen stimmen nicht überein.',
-      es: 'Los requisitos no coinciden.'
-    };
+    const LANGUAGES = [
+      { code: 'de', label: 'Deutsch' },
+      { code: 'en', label: 'English' },
+      { code: 'fr', label: 'Français' },
+      { code: 'it', label: 'Italiano' },
+      { code: 'pt', label: 'Português' },
+      { code: 'es', label: 'Español' },
+      { code: 'pl', label: 'Polski' },
+      { code: 'ar', label: 'العربية' },
+      { code: 'nl', label: 'Nederlands' },
+      { code: 'tr', label: 'Türkçe' }
+    ];
 
-    const AUTH_MSG_BY_LANG = {
+    const DICT = {
       en: {
-        enterAccount: 'Please enter Name, Phone, or Gmail.',
-        minPass: 'Password must be at least 6 characters.',
-        passMismatch: 'Confirm Password must match Password.',
-        invalidCaptcha: 'Verification code does not match.'
+        account: 'Account', accountPh: 'Name / Phone / Gmail',
+        password: 'Password', passwordPh: 'Min 6 characters',
+        confirmPass: 'Confirm Password', confirmPassPh: 'Repeat password (min 6)',
+        inviteCode: 'Invitation Code', verifyCode: 'Verification Code', verifyPh: 'Optional',
+        login: 'Login', register: 'Register', goToLogin: 'Go To Login', goToRegister: 'Go To Register',
+        home: 'Home', market: 'Market', assets: 'Assets', my: 'My',
+        balance: 'Balance', pendingAmount: 'Pending Amount', earnings: 'Earnings',
+        totalEarnings: 'Total Earnings', todayEarnings: 'Today Earnings', credit: 'Credit',
+        amount: 'Amount', allIn: 'All In', exchange: 'Exchange',
+        deposit: 'Deposit', withdraw: 'Withdraw', withdrawRecord: 'Withdraw Record',
+        myOrders: 'My Orders', messages: 'Messages', authentication: 'Authentication', logout: 'Logout',
+        currentPrice: 'Current Price', timeAndProfit: 'Time & Profit',
+        buyUp: 'Buy / Up', sellDown: 'Sell / Down', submit: 'SUBMIT', cancel: 'Cancel', confirm: 'Confirm',
+        mismatch: 'Requirements do not match.'
       },
       de: {
-        enterAccount: 'Bitte Name, Telefonnummer oder Gmail eingeben.',
-        minPass: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
-        passMismatch: 'Passwort bestätigen muss mit dem Passwort übereinstimmen.',
-        invalidCaptcha: 'Der Bestätigungscode stimmt nicht überein.'
+        account: 'Konto', accountPh: 'Name / Telefon / Gmail',
+        password: 'Passwort', passwordPh: 'Mind. 6 Zeichen',
+        confirmPass: 'Passwort bestätigen', confirmPassPh: 'Passwort wiederholen (min. 6)',
+        inviteCode: 'Einladungscode', verifyCode: 'Bestätigungscode', verifyPh: 'Optional',
+        login: 'Anmelden', register: 'Registrieren', goToLogin: 'Zum Login', goToRegister: 'Zur Registrierung',
+        home: 'Start', market: 'Markt', assets: 'Vermögen', my: 'Mein',
+        balance: 'Guthaben', pendingAmount: 'Ausstehender Betrag', earnings: 'Gewinne',
+        totalEarnings: 'Gesamtgewinne', todayEarnings: 'Heutige Gewinne', credit: 'Kredit',
+        amount: 'Betrag', allIn: 'Alles', exchange: 'Tauschen',
+        deposit: 'Einzahlen', withdraw: 'Abheben', withdrawRecord: 'Auszahlungsverlauf',
+        myOrders: 'Meine Aufträge', messages: 'Nachrichten', authentication: 'Authentifizierung', logout: 'Abmelden',
+        currentPrice: 'Aktueller Preis', timeAndProfit: 'Zeit & Gewinn',
+        buyUp: 'Kaufen / Hoch', sellDown: 'Verkaufen / Runter', submit: 'ABSENDEN', cancel: 'Abbrechen', confirm: 'Bestätigen',
+        mismatch: 'Anforderungen stimmen nicht überein.'
+      },
+      fr: {
+        account: 'Compte', accountPh: 'Nom / Téléphone / Gmail',
+        password: 'Mot de passe', passwordPh: 'Min. 6 caractères',
+        confirmPass: 'Confirmer le mot de passe', confirmPassPh: 'Répéter le mot de passe (min. 6)',
+        inviteCode: "Code d'invitation", verifyCode: 'Code de vérification', verifyPh: 'Facultatif',
+        login: 'Connexion', register: 'Inscription', goToLogin: 'Aller à la connexion', goToRegister: "Aller à l'inscription",
+        home: 'Accueil', market: 'Marché', assets: 'Actifs', my: 'Moi',
+        balance: 'Solde', pendingAmount: 'Montant en attente', earnings: 'Gains',
+        totalEarnings: 'Gains totaux', todayEarnings: 'Gains du jour', credit: 'Crédit',
+        amount: 'Montant', allIn: 'Tout miser', exchange: 'Échanger',
+        deposit: 'Dépôt', withdraw: 'Retrait', withdrawRecord: 'Historique des retraits',
+        myOrders: 'Mes ordres', messages: 'Messages', authentication: 'Authentification', logout: 'Déconnexion',
+        currentPrice: 'Prix actuel', timeAndProfit: 'Durée & Profit',
+        buyUp: 'Acheter / Hausse', sellDown: 'Vendre / Baisse', submit: 'SOUMETTRE', cancel: 'Annuler', confirm: 'Confirmer',
+        mismatch: 'Les exigences ne correspondent pas.'
+      },
+      it: {
+        account: 'Account', accountPh: 'Nome / Telefono / Gmail',
+        password: 'Password', passwordPh: 'Min. 6 caratteri',
+        confirmPass: 'Conferma password', confirmPassPh: 'Ripeti password (min. 6)',
+        inviteCode: 'Codice invito', verifyCode: 'Codice verifica', verifyPh: 'Opzionale',
+        login: 'Accedi', register: 'Registrati', goToLogin: 'Vai al login', goToRegister: 'Vai alla registrazione',
+        home: 'Home', market: 'Mercato', assets: 'Asset', my: 'Mio',
+        balance: 'Saldo', pendingAmount: 'Importo in sospeso', earnings: 'Guadagni',
+        totalEarnings: 'Guadagni totali', todayEarnings: 'Guadagni di oggi', credit: 'Credito',
+        amount: 'Importo', allIn: 'Tutto', exchange: 'Converti',
+        deposit: 'Deposito', withdraw: 'Prelievo', withdrawRecord: 'Storico prelievi',
+        myOrders: 'I miei ordini', messages: 'Messaggi', authentication: 'Autenticazione', logout: 'Esci',
+        currentPrice: 'Prezzo attuale', timeAndProfit: 'Tempo e profitto',
+        buyUp: 'Compra / Su', sellDown: 'Vendi / Giù', submit: 'INVIA', cancel: 'Annulla', confirm: 'Conferma',
+        mismatch: 'I requisiti non corrispondono.'
+      },
+      pt: {
+        account: 'Conta', accountPh: 'Nome / Telefone / Gmail',
+        password: 'Senha', passwordPh: 'Mín. 6 caracteres',
+        confirmPass: 'Confirmar senha', confirmPassPh: 'Repetir senha (mín. 6)',
+        inviteCode: 'Código de convite', verifyCode: 'Código de verificação', verifyPh: 'Opcional',
+        login: 'Entrar', register: 'Cadastrar', goToLogin: 'Ir para login', goToRegister: 'Ir para cadastro',
+        home: 'Início', market: 'Mercado', assets: 'Ativos', my: 'Meu',
+        balance: 'Saldo', pendingAmount: 'Valor pendente', earnings: 'Ganhos',
+        totalEarnings: 'Ganhos totais', todayEarnings: 'Ganhos de hoje', credit: 'Crédito',
+        amount: 'Valor', allIn: 'Tudo', exchange: 'Converter',
+        deposit: 'Depositar', withdraw: 'Sacar', withdrawRecord: 'Histórico de saques',
+        myOrders: 'Meus pedidos', messages: 'Mensagens', authentication: 'Autenticação', logout: 'Sair',
+        currentPrice: 'Preço atual', timeAndProfit: 'Tempo e lucro',
+        buyUp: 'Comprar / Alta', sellDown: 'Vender / Baixa', submit: 'ENVIAR', cancel: 'Cancelar', confirm: 'Confirmar',
+        mismatch: 'Os requisitos não correspondem.'
       },
       es: {
-        enterAccount: 'Ingrese Nombre, Teléfono o Gmail.',
-        minPass: 'La contraseña debe tener al menos 6 caracteres.',
-        passMismatch: 'Confirmar contraseña debe coincidir con la contraseña.',
-        invalidCaptcha: 'El código de verificación no coincide.'
+        account: 'Cuenta', accountPh: 'Nombre / Teléfono / Gmail',
+        password: 'Contraseña', passwordPh: 'Mín. 6 caracteres',
+        confirmPass: 'Confirmar contraseña', confirmPassPh: 'Repetir contraseña (mín. 6)',
+        inviteCode: 'Código de invitación', verifyCode: 'Código de verificación', verifyPh: 'Opcional',
+        login: 'Iniciar sesión', register: 'Registrarse', goToLogin: 'Ir a iniciar sesión', goToRegister: 'Ir a registrarse',
+        home: 'Inicio', market: 'Mercado', assets: 'Activos', my: 'Mi',
+        balance: 'Saldo', pendingAmount: 'Monto pendiente', earnings: 'Ganancias',
+        totalEarnings: 'Ganancias totales', todayEarnings: 'Ganancias de hoy', credit: 'Crédito',
+        amount: 'Monto', allIn: 'Todo', exchange: 'Cambiar',
+        deposit: 'Depositar', withdraw: 'Retirar', withdrawRecord: 'Historial de retiros',
+        myOrders: 'Mis órdenes', messages: 'Mensajes', authentication: 'Autenticación', logout: 'Cerrar sesión',
+        currentPrice: 'Precio actual', timeAndProfit: 'Tiempo y ganancia',
+        buyUp: 'Comprar / Subir', sellDown: 'Vender / Bajar', submit: 'ENVIAR', cancel: 'Cancelar', confirm: 'Confirmar',
+        mismatch: 'Los requisitos no coinciden.'
+      },
+      pl: {
+        account: 'Konto', accountPh: 'Nazwa / Telefon / Gmail',
+        password: 'Hasło', passwordPh: 'Min. 6 znaków',
+        confirmPass: 'Potwierdź hasło', confirmPassPh: 'Powtórz hasło (min. 6)',
+        inviteCode: 'Kod zaproszenia', verifyCode: 'Kod weryfikacyjny', verifyPh: 'Opcjonalnie',
+        login: 'Zaloguj się', register: 'Zarejestruj się', goToLogin: 'Przejdź do logowania', goToRegister: 'Przejdź do rejestracji',
+        home: 'Start', market: 'Rynek', assets: 'Aktywa', my: 'Moje',
+        balance: 'Saldo', pendingAmount: 'Kwota oczekująca', earnings: 'Zarobki',
+        totalEarnings: 'Łączne zarobki', todayEarnings: 'Dzisiejsze zarobki', credit: 'Kredyt',
+        amount: 'Kwota', allIn: 'Wszystko', exchange: 'Wymień',
+        deposit: 'Wpłata', withdraw: 'Wypłata', withdrawRecord: 'Historia wypłat',
+        myOrders: 'Moje zlecenia', messages: 'Wiadomości', authentication: 'Uwierzytelnianie', logout: 'Wyloguj',
+        currentPrice: 'Aktualna cena', timeAndProfit: 'Czas i zysk',
+        buyUp: 'Kup / W górę', sellDown: 'Sprzedaj / W dół', submit: 'WYŚLIJ', cancel: 'Anuluj', confirm: 'Potwierdź',
+        mismatch: 'Wymagania nie są zgodne.'
+      },
+      ar: {
+        account: 'الحساب', accountPh: 'الاسم / الهاتف / Gmail',
+        password: 'كلمة المرور', passwordPh: '6 أحرف على الأقل',
+        confirmPass: 'تأكيد كلمة المرور', confirmPassPh: 'أعد كتابة كلمة المرور (6 على الأقل)',
+        inviteCode: 'رمز الدعوة', verifyCode: 'رمز التحقق', verifyPh: 'اختياري',
+        login: 'تسجيل الدخول', register: 'إنشاء حساب', goToLogin: 'الذهاب إلى الدخول', goToRegister: 'الذهاب إلى التسجيل',
+        home: 'الرئيسية', market: 'السوق', assets: 'الأصول', my: 'حسابي',
+        balance: 'الرصيد', pendingAmount: 'المبلغ المعلق', earnings: 'الأرباح',
+        totalEarnings: 'إجمالي الأرباح', todayEarnings: 'أرباح اليوم', credit: 'الائتمان',
+        amount: 'المبلغ', allIn: 'الكل', exchange: 'تحويل',
+        deposit: 'إيداع', withdraw: 'سحب', withdrawRecord: 'سجل السحب',
+        myOrders: 'طلباتي', messages: 'الرسائل', authentication: 'التوثيق', logout: 'تسجيل الخروج',
+        currentPrice: 'السعر الحالي', timeAndProfit: 'المدة والربح',
+        buyUp: 'شراء / صعود', sellDown: 'بيع / هبوط', submit: 'إرسال', cancel: 'إلغاء', confirm: 'تأكيد',
+        mismatch: 'المتطلبات غير متطابقة.'
+      },
+      nl: {
+        account: 'Account', accountPh: 'Naam / Telefoon / Gmail',
+        password: 'Wachtwoord', passwordPh: 'Min. 6 tekens',
+        confirmPass: 'Wachtwoord bevestigen', confirmPassPh: 'Herhaal wachtwoord (min. 6)',
+        inviteCode: 'Uitnodigingscode', verifyCode: 'Verificatiecode', verifyPh: 'Optioneel',
+        login: 'Inloggen', register: 'Registreren', goToLogin: 'Naar inloggen', goToRegister: 'Naar registreren',
+        home: 'Home', market: 'Markt', assets: 'Activa', my: 'Mijn',
+        balance: 'Saldo', pendingAmount: 'Openstaand bedrag', earnings: 'Verdiensten',
+        totalEarnings: 'Totale verdiensten', todayEarnings: 'Verdiensten vandaag', credit: 'Krediet',
+        amount: 'Bedrag', allIn: 'Alles', exchange: 'Wisselen',
+        deposit: 'Storten', withdraw: 'Opnemen', withdrawRecord: 'Opnamegeschiedenis',
+        myOrders: 'Mijn orders', messages: 'Berichten', authentication: 'Authenticatie', logout: 'Uitloggen',
+        currentPrice: 'Huidige prijs', timeAndProfit: 'Tijd & winst',
+        buyUp: 'Kopen / Omhoog', sellDown: 'Verkopen / Omlaag', submit: 'VERZENDEN', cancel: 'Annuleren', confirm: 'Bevestigen',
+        mismatch: 'Vereisten komen niet overeen.'
+      },
+      tr: {
+        account: 'Hesap', accountPh: 'Ad / Telefon / Gmail',
+        password: 'Şifre', passwordPh: 'En az 6 karakter',
+        confirmPass: 'Şifreyi onayla', confirmPassPh: 'Şifreyi tekrarla (en az 6)',
+        inviteCode: 'Davet kodu', verifyCode: 'Doğrulama kodu', verifyPh: 'İsteğe bağlı',
+        login: 'Giriş yap', register: 'Kayıt ol', goToLogin: 'Girişe git', goToRegister: 'Kayıta git',
+        home: 'Ana sayfa', market: 'Piyasa', assets: 'Varlıklar', my: 'Benim',
+        balance: 'Bakiye', pendingAmount: 'Bekleyen tutar', earnings: 'Kazançlar',
+        totalEarnings: 'Toplam kazanç', todayEarnings: 'Bugünkü kazanç', credit: 'Kredi',
+        amount: 'Tutar', allIn: 'Tümü', exchange: 'Dönüştür',
+        deposit: 'Yatır', withdraw: 'Çek', withdrawRecord: 'Çekim geçmişi',
+        myOrders: 'Emirlerim', messages: 'Mesajlar', authentication: 'Kimlik doğrulama', logout: 'Çıkış yap',
+        currentPrice: 'Güncel fiyat', timeAndProfit: 'Süre ve kâr',
+        buyUp: 'Al / Yukarı', sellDown: 'Sat / Aşağı', submit: 'GÖNDER', cancel: 'İptal', confirm: 'Onayla',
+        mismatch: 'Gereksinimler eşleşmiyor.'
       }
     };
 
+    const REVERSE_MAP = {};
+    Object.values(DICT).forEach((entry) => {
+      Object.entries(entry).forEach(([key, val]) => {
+        REVERSE_MAP[String(val).trim().toLowerCase()] = key;
+      });
+    });
+
     const ICON_STYLES = {
-      BTC: { bg: '#f7931a', fg: '#ffffff' },
-      ETH: { bg: '#627eea', fg: '#ffffff' },
-      DOGE: { bg: '#c2a633', fg: '#ffffff' },
-      TRX: { bg: '#ef0027', fg: '#ffffff' },
-      XRP: { bg: '#111827', fg: '#ffffff' },
-      EOS: { bg: '#1f2937', fg: '#f9fafb' },
-      LTC: { bg: '#345d9d', fg: '#ffffff' },
-      FIL: { bg: '#0090ff', fg: '#ffffff' },
-      ADA: { bg: '#0033ad', fg: '#ffffff' },
-      BCH: { bg: '#0ac18e', fg: '#ffffff' },
-      BNB: { bg: '#f3ba2f', fg: '#111827' },
-      CRV: { bg: '#4f46e5', fg: '#ffffff' },
-      SOL: { bg: '#14f195', fg: '#111827' },
-      MATIC: { bg: '#8247e5', fg: '#ffffff' },
-      DOT: { bg: '#e6007a', fg: '#ffffff' },
-      WBTC: { bg: '#f09242', fg: '#ffffff' },
-      DAI: { bg: '#f5ac37', fg: '#111827' },
-      AVAX: { bg: '#e84142', fg: '#ffffff' },
-      LINK: { bg: '#2a5ada', fg: '#ffffff' },
-      UNI: { bg: '#ff007a', fg: '#ffffff' },
-      XMR: { bg: '#ff6600', fg: '#ffffff' },
-      ETC: { bg: '#328332', fg: '#ffffff' },
-      XLM: { bg: '#111827', fg: '#ffffff' },
-      ICP: { bg: '#29abe2', fg: '#ffffff' },
-      LDO: { bg: '#00a3ff', fg: '#ffffff' },
-      HBAR: { bg: '#1f2937', fg: '#ffffff' },
-      APT: { bg: '#0ea5e9', fg: '#ffffff' },
-      ARB: { bg: '#28a0f0', fg: '#ffffff' },
-      ALGO: { bg: '#111827', fg: '#ffffff' },
-      XTZ: { bg: '#2c7df7', fg: '#ffffff' },
-      FTM: { bg: '#1969ff', fg: '#ffffff' },
-      SAND: { bg: '#00adef', fg: '#ffffff' },
-      THETA: { bg: '#2ab8e6', fg: '#ffffff' },
-      MANA: { bg: '#ff2d55', fg: '#ffffff' },
-      AXS: { bg: '#0055d5', fg: '#ffffff' },
-      RNDR: { bg: '#ef4444', fg: '#ffffff' },
-      IMX: { bg: '#111827', fg: '#ffffff' },
-      RPL: { bg: '#ff6a3d', fg: '#ffffff' }
+      BTC: { bg: '#f7931a', fg: '#ffffff' }, ETH: { bg: '#627eea', fg: '#ffffff' },
+      DOGE: { bg: '#c2a633', fg: '#ffffff' }, TRX: { bg: '#ef0027', fg: '#ffffff' },
+      XRP: { bg: '#111827', fg: '#ffffff' }, EOS: { bg: '#1f2937', fg: '#f9fafb' },
+      LTC: { bg: '#345d9d', fg: '#ffffff' }, FIL: { bg: '#0090ff', fg: '#ffffff' },
+      ADA: { bg: '#0033ad', fg: '#ffffff' }, BCH: { bg: '#0ac18e', fg: '#ffffff' },
+      BNB: { bg: '#f3ba2f', fg: '#111827' }, CRV: { bg: '#4f46e5', fg: '#ffffff' },
+      SOL: { bg: '#14f195', fg: '#111827' }, MATIC: { bg: '#8247e5', fg: '#ffffff' },
+      DOT: { bg: '#e6007a', fg: '#ffffff' }, WBTC: { bg: '#f09242', fg: '#ffffff' },
+      DAI: { bg: '#f5ac37', fg: '#111827' }, AVAX: { bg: '#e84142', fg: '#ffffff' },
+      LINK: { bg: '#2a5ada', fg: '#ffffff' }, UNI: { bg: '#ff007a', fg: '#ffffff' },
+      XMR: { bg: '#ff6600', fg: '#ffffff' }, ETC: { bg: '#328332', fg: '#ffffff' },
+      XLM: { bg: '#111827', fg: '#ffffff' }, ICP: { bg: '#29abe2', fg: '#ffffff' },
+      LDO: { bg: '#00a3ff', fg: '#ffffff' }, HBAR: { bg: '#1f2937', fg: '#ffffff' },
+      APT: { bg: '#0ea5e9', fg: '#ffffff' }, ARB: { bg: '#28a0f0', fg: '#ffffff' },
+      ALGO: { bg: '#111827', fg: '#ffffff' }, XTZ: { bg: '#2c7df7', fg: '#ffffff' },
+      FTM: { bg: '#1969ff', fg: '#ffffff' }, SAND: { bg: '#00adef', fg: '#ffffff' },
+      THETA: { bg: '#2ab8e6', fg: '#ffffff' }, MANA: { bg: '#ff2d55', fg: '#ffffff' },
+      AXS: { bg: '#0055d5', fg: '#ffffff' }, RNDR: { bg: '#ef4444', fg: '#ffffff' },
+      IMX: { bg: '#111827', fg: '#ffffff' }, RPL: { bg: '#ff6a3d', fg: '#ffffff' }
     };
 
     const PAIRS = [
@@ -749,6 +895,120 @@
     let selectedDepositWalletIdx = 0;
     let passwordMode = 'login';
     let latestBalance = 0;
+
+    function getLang() {
+      const raw = (localStorage.getItem(LANG_STORAGE_KEY) || localStorage.getItem('lang') || 'en').toLowerCase();
+      return DICT[raw] ? raw : 'en';
+    }
+
+    function buildSwitcher(slotName) {
+      const wrap = document.createElement('div');
+      wrap.className = 'lang-switcher';
+      wrap.dataset.langSlot = slotName;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lang-btn';
+      btn.innerHTML = `🌐 <span class="lang-code-label">${getLang().toUpperCase()}</span> ▾`;
+
+      const menu = document.createElement('div');
+      menu.className = 'lang-menu';
+
+      LANGUAGES.forEach((item) => {
+        const optBtn = document.createElement('button');
+        optBtn.type = 'button';
+        optBtn.className = 'lang-item' + (item.code === getLang() ? ' active' : '');
+        optBtn.dataset.langCode = item.code;
+        optBtn.innerHTML = `<span>${item.label}</span><span>${item.code.toUpperCase()}</span>`;
+        optBtn.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          applyLanguage(item.code);
+          menu.classList.remove('open');
+        });
+        menu.appendChild(optBtn);
+      });
+
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const willOpen = !menu.classList.contains('open');
+        document.querySelectorAll('.lang-menu.open').forEach((m) => m.classList.remove('open'));
+        if (willOpen) menu.classList.add('open');
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(menu);
+      return wrap;
+    }
+
+    function ensureSwitchersInBothPlaces() {
+      const authSlot = document.getElementById('authLangSlot');
+      if (authSlot && !authSlot.querySelector('.lang-switcher')) {
+        authSlot.appendChild(buildSwitcher('auth'));
+      }
+      document.querySelectorAll('.app-lang-slot').forEach((slot) => {
+        if (!slot.querySelector('.lang-switcher')) {
+          slot.appendChild(buildSwitcher('app'));
+        }
+      });
+    }
+
+    function translateTextNode(node, t) {
+      const original = node.nodeValue;
+      if (!original) return;
+      const trimmed = original.trim();
+      if (!trimmed) return;
+      const key = REVERSE_MAP[trimmed.toLowerCase()];
+      if (key && t[key]) {
+        node.nodeValue = original.replace(trimmed, t[key]);
+      }
+    }
+
+    function translateAll(langCode) {
+      const t = DICT[langCode] || DICT.en;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let currentNode;
+      while ((currentNode = walker.nextNode())) {
+        const parentEl = currentNode.parentElement;
+        if (!parentEl || parentEl.closest('.lang-switcher')) continue;
+        if (['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT'].includes(parentEl.tagName)) continue;
+        translateTextNode(currentNode, t);
+      }
+
+      document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((inp) => {
+        if (inp.closest('.lang-switcher')) return;
+        const ph = (inp.getAttribute('placeholder') || '').trim();
+        if (!ph) return;
+        const key = REVERSE_MAP[ph.toLowerCase()];
+        if (key && t[key]) {
+          inp.setAttribute('placeholder', t[key]);
+        }
+      });
+    }
+
+    function applyLanguage(langCode) {
+      const valid = DICT[langCode] ? langCode : 'en';
+      localStorage.setItem(LANG_STORAGE_KEY, valid);
+      localStorage.setItem('lang', valid);
+      document.documentElement.setAttribute('lang', valid);
+      document.documentElement.setAttribute('dir', valid === 'ar' ? 'rtl' : 'ltr');
+
+      ensureSwitchersInBothPlaces();
+
+      document.querySelectorAll('.lang-code-label').forEach((lbl) => {
+        lbl.textContent = valid.toUpperCase();
+      });
+      document.querySelectorAll('.lang-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.langCode === valid);
+      });
+
+      translateAll(valid);
+    }
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.lang-menu.open').forEach((m) => m.classList.remove('open'));
+    });
 
     function openDepositModal() {
       document.getElementById('settingsMenu').classList.add('hidden');
@@ -880,29 +1140,6 @@
       }, 3200);
     }
 
-    function getLang() {
-      const saved = localStorage.getItem('lang') || 'en';
-      return MISMATCH_BY_LANG[saved] ? saved : 'en';
-    }
-
-    function setLang(lang) {
-      const normalized = MISMATCH_BY_LANG[lang] ? lang : 'en';
-      localStorage.setItem('lang', normalized);
-      const sel = document.getElementById('langSelect');
-      if (sel) sel.value = normalized;
-    }
-
-    function cycleLang() {
-      const order = ['en', 'de', 'es'];
-      const next = order[(order.indexOf(getLang()) + 1) % order.length];
-      setLang(next);
-      showNotice(MISMATCH_BY_LANG[next]);
-    }
-
-    function authMsg() {
-      return AUTH_MSG_BY_LANG[getLang()] || AUTH_MSG_BY_LANG.en;
-    }
-
     function togglePassVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (!input) return;
@@ -933,7 +1170,8 @@
     }
 
     function showRequirementMismatch() {
-      showNotice(MISMATCH_BY_LANG[getLang()]);
+      const t = DICT[getLang()] || DICT.en;
+      showNotice(t.mismatch);
     }
 
     function getToken() {
@@ -944,11 +1182,15 @@
       if (t) {
         localStorage.setItem(TOKEN_KEY, t);
         localStorage.setItem('token', t);
-      } else {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem('token');
-        localStorage.removeItem(USER_CACHE_KEY);
       }
+    }
+
+    function applyFirstAccountNamePrefill() {
+      const firstAccount = localStorage.getItem(FIRST_ACCOUNT_KEY) || '';
+      const regInput = document.getElementById('regPhone');
+      const loginInput = document.getElementById('loginPhone');
+      if (firstAccount && regInput && !regInput.value) regInput.value = firstAccount;
+      if (firstAccount && loginInput && !loginInput.value) loginInput.value = firstAccount;
     }
 
     function switchAuthTab(tab) {
@@ -956,25 +1198,28 @@
       const registerForm = document.getElementById('registerForm');
       const regInvite = document.getElementById('regInvite');
       if (regInvite) regInvite.value = DEFAULT_INVITE_CODE;
+      applyFirstAccountNamePrefill();
 
-      if (tab === 'register') {
-        loginForm.classList.add('hidden');
-        registerForm.classList.remove('hidden');
-        registerForm.style.display = 'block';
-        refreshCaptcha();
-      } else {
+      if (tab === 'login') {
         registerForm.classList.add('hidden');
         registerForm.style.display = 'none';
         loginForm.classList.remove('hidden');
+        loginForm.style.display = 'block';
+      } else {
+        loginForm.classList.add('hidden');
+        loginForm.style.display = 'none';
+        registerForm.classList.remove('hidden');
+        registerForm.style.display = 'block';
+        refreshCaptcha();
       }
+      translateAll(getLang());
     }
 
     async function handleLogin() {
       const phone = document.getElementById('loginPhone').value.trim();
       const password = document.getElementById('loginPass').value;
-      const msgs = authMsg();
-      if (!phone) return showNotice(msgs.enterAccount);
-      if (!password || password.length < 6) return showNotice(msgs.minPass);
+      if (!phone) return showNotice('Please enter Name, Phone, or Gmail.');
+      if (!password || password.length < 6) return showNotice('Password must be at least 6 characters.');
 
       const res = await fetch('/api/login', {
         method: 'POST',
@@ -983,6 +1228,9 @@
       });
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Login failed');
+      if (!localStorage.getItem(FIRST_ACCOUNT_KEY)) {
+        localStorage.setItem(FIRST_ACCOUNT_KEY, phone);
+      }
       setToken(data.token);
       if (data.user) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(data.user));
       await enterApp();
@@ -994,14 +1242,13 @@
       const confirmPass = document.getElementById('regConfirmPass').value;
       const captchaInput = document.getElementById('regCaptchaInput').value.trim();
       const invite_code = DEFAULT_INVITE_CODE;
-      const msgs = authMsg();
 
-      if (!phone) return showNotice(msgs.enterAccount);
-      if (!password || password.length < 6) return showNotice(msgs.minPass);
-      if (password !== confirmPass) return showNotice(msgs.passMismatch);
+      if (!phone) return showNotice('Please enter Name, Phone, or Gmail.');
+      if (!password || password.length < 6) return showNotice('Password must be at least 6 characters.');
+      if (password !== confirmPass) return showNotice('Confirm Password must match Password.');
       if (captchaInput && captchaInput !== currentCaptcha) {
         refreshCaptcha();
-        return showNotice(msgs.invalidCaptcha);
+        return showNotice('Verification code does not match.');
       }
 
       const res = await fetch('/api/register', {
@@ -1011,17 +1258,19 @@
       });
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Registration failed');
+      if (!localStorage.getItem(FIRST_ACCOUNT_KEY)) {
+        localStorage.setItem(FIRST_ACCOUNT_KEY, phone);
+      }
       setToken(data.token);
       if (data.user) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(data.user));
       await enterApp();
     }
 
     function handleLogout() {
-      setToken('');
       document.getElementById('settingsMenu').classList.add('hidden');
       document.getElementById('appSection').classList.add('hidden');
       document.getElementById('authSection').classList.remove('hidden');
-      switchAuthTab('login');
+      switchAuthTab('register');
     }
 
     function renderPairs() {
@@ -1053,6 +1302,7 @@
       if (!getToken()) {
         document.getElementById('appSection').classList.add('hidden');
         document.getElementById('authSection').classList.remove('hidden');
+        switchAuthTab('register');
         return;
       }
       ['home', 'market', 'assets', 'my'].forEach(t => {
@@ -1061,6 +1311,8 @@
         if (el) el.classList.toggle('hidden', t !== tab);
         if (nav) nav.classList.toggle('active', t === tab);
       });
+      ensureSwitchersInBothPlaces();
+      translateAll(getLang());
       if (tab === 'assets' || tab === 'my') fetchMe();
     }
 
@@ -1092,18 +1344,10 @@
       const oldPassword = document.getElementById('oldPwField').value;
       const newPassword = document.getElementById('newPwField').value;
 
-      if (!oldPassword || !newPassword) {
-        return showNotice('Please enter Old Password and New Password.');
-      }
-      if (newPassword.length < 6) {
-        return showNotice('New password must be at least 6 characters.');
-      }
+      if (!oldPassword || !newPassword) return showNotice('Please enter Old Password and New Password.');
+      if (newPassword.length < 6) return showNotice('New password must be at least 6 characters.');
 
-      const endpoint =
-        passwordMode === 'withdraw'
-          ? '/api/change-withdraw-password'
-          : '/api/change-login-password';
-
+      const endpoint = passwordMode === 'withdraw' ? '/api/change-withdraw-password' : '/api/change-login-password';
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -1163,6 +1407,7 @@
       document.getElementById('tradeCurrentPrice').textContent = selectedPair.price;
       updateTradeEstimate();
       document.getElementById('tradeModal').classList.remove('hidden');
+      translateAll(getLang());
     }
 
     function closeTradeModal() {
@@ -1198,6 +1443,7 @@
     function openAuthFormModal(title) {
       document.getElementById('authFormTitle').textContent = title || 'Withdraw';
       document.getElementById('authFormModal').classList.remove('hidden');
+      translateAll(getLang());
     }
 
     function closeAuthFormModal() {
@@ -1270,6 +1516,7 @@
 
         localStorage.setItem(USER_CACHE_KEY, JSON.stringify(data.user));
         applyUserProfileToDom(data.user, data.orders || []);
+        translateAll(getLang());
       } catch (_) {}
     }
 
@@ -1282,8 +1529,11 @@
       await fetchMe();
     }
 
-    setLang(getLang());
+    ensureSwitchersInBothPlaces();
+    applyLanguage(getLang());
     refreshCaptcha();
+    applyFirstAccountNamePrefill();
+    switchAuthTab('register');
     if (getToken()) {
       enterApp();
     }
