@@ -104,17 +104,58 @@
     .menu-left { display: inline-flex; align-items: center; gap: 12px; }
     .menu-icon { color: #a1a1aa; flex-shrink: 0; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 80; }
     .modal-box { width: 100%; max-width: 390px; background: #1e2025; border: 1px solid #323640; border-radius: 14px; padding: 18px; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .close-btn { background: transparent; border: none; color: #9ca3af; font-size: 20px; cursor: pointer; }
-    .duration-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .duration-pill { flex: 1; background: #14161a; border: 1px solid #3b82f6; color: #93c5fd; border-radius: 8px; padding: 9px 10px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+
+    .live-trade-box { width: 100%; max-width: 470px; max-height: 92vh; overflow-y: auto; background: #14171c; border: 1px solid #2a2f3a; border-radius: 14px; padding: 14px; }
+    .live-price-strip { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; background: #191d24; border: 1px solid #262c38; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+    .live-last-price { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .live-meta-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 3px 10px; font-size: 11px; text-align: right; }
+    .live-meta-lbl { color: #9ca3af; }
+    .live-meta-val { color: #f3f4f6; font-weight: 700; }
+
+    .tf-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 2px 8px; }
+    .tf-left-group { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+    .tf-btn { background: transparent; border: 1px solid transparent; color: #9ca3af; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    .tf-btn.active { background: #232834; color: #f5b921; border-color: #3b4254; }
+    .tf-more-btn { background: #1b2029; border: 1px solid #2c3342; color: #e5e7eb; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    .tf-live-btn { background: #16261d; border: 1px solid #22c55e; color: #4ade80; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    .tf-live-btn.paused { background: #291d1d; border-color: #f59e0b; color: #fbbf24; }
+
+    .intervals-sheet { background: #181c24; border: 1px solid #2d3546; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .intervals-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 700; }
+    .intervals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .iv-chip { background: #12151c; border: 1px solid #282f3d; color: #d1d5db; border-radius: 8px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .iv-chip.active { border-color: #f5b921; color: #f5b921; background: rgba(245, 185, 33, 0.1); }
+    .custom-iv-add { width: 78px; height: 38px; background: #12151c; border: 1px dashed #4b5563; color: #e5e7eb; border-radius: 8px; font-size: 20px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .custom-iv-form { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+
+    .chart-wrap { position: relative; background: #101318; border: 1px solid #232834; border-radius: 10px; overflow: hidden; margin-bottom: 10px; touch-action: pan-y; cursor: grab; user-select: none; }
+    .chart-wrap.dragging { cursor: grabbing; }
+    #livePriceCanvas { width: 100%; height: 185px; display: block; }
+    .chart-overlay-tag { position: absolute; top: 8px; left: 8px; font-size: 11px; color: #cbd5e1; background: rgba(20, 23, 28, 0.85); padding: 3px 7px; border-radius: 6px; pointer-events: none; }
+    .chart-scrub-hint { position: absolute; bottom: 8px; left: 8px; font-size: 10px; color: #9ca3af; background: rgba(20, 23, 28, 0.78); padding: 2px 6px; border-radius: 5px; pointer-events: none; }
+
+    .orderbook-card { background: #12151a; border: 1px solid #222732; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; }
+    .ob-ratio-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; margin-bottom: 6px; background: #262b36; }
+    .ob-ratio-bid { background: #16a34a; }
+    .ob-ratio-ask { background: #dc2626; }
+    .ob-ratio-text { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+    .ob-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; }
+    .ob-hdr { display: flex; justify-content: space-between; color: #9ca3af; padding-bottom: 4px; border-bottom: 1px solid #202530; margin-bottom: 4px; }
+    .ob-row { display: flex; justify-content: space-between; padding: 2px 0; font-variant-numeric: tabular-nums; }
+    .ob-bid-price { color: #22c55e; font-weight: 700; }
+    .ob-ask-price { color: #ef4444; font-weight: 700; }
+
+    .duration-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .duration-pill { background: #14161a; border: 1px solid #3b82f6; color: #93c5fd; border-radius: 8px; padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
     .duration-pill.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
-    .quick-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .quick-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
     .quick-btn { background: #14161a; border: 1px solid #2f333d; color: #e5e7eb; border-radius: 6px; padding: 7px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .quick-btn:hover { border-color: #3b82f6; color: #93c5fd; }
-    .trade-summary { background: #14161a; border: 1px solid #2b2e36; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+    .trade-summary { background: #14161a; border: 1px solid #2b2e36; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
     .trade-summary-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
     .trade-summary-row:last-child { margin-bottom: 0; }
     .btn-buy { flex: 1; background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 11px; font-weight: 700; cursor: pointer; }
@@ -132,7 +173,7 @@
     .btn-auth-submit { width: 100%; background: #3b82f6; color: #ffffff; border: none; border-radius: 6px; padding: 13px; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; margin-top: 12px; }
     .btn-auth-submit:hover { background: #2563eb; }
 
-    .input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #323640; background: #14161a; color: #fff; margin-bottom: 10px; font-size: 14px; }
+    .input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #323640; background: #14161a; color: #fff; margin-bottom: 10px; font-size: 14px; }
 
     .lang-switcher { position: relative; display: inline-flex; align-items: center; z-index: 120; flex-shrink: 0; }
     .lang-btn { background: #1b2028; color: #ffffff; border: 1px solid #333b48; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; line-height: 1.2; }
@@ -474,23 +515,93 @@
   </div>
 
   <div id="tradeModal" class="modal-backdrop hidden">
-    <div class="modal-box">
+    <div class="live-trade-box">
       <div class="modal-head">
-        <h3 id="tradePairTitle">BTC/USDT</h3>
+        <div>
+          <strong id="tradePairTitle" style="font-size:17px; color:#fff;">BTC/USDT</strong>
+          <span id="tradePairBadge" class="badge-up" style="margin-left:8px;">+1.15%</span>
+        </div>
         <button type="button" class="close-btn" onclick="closeTradeModal()">✕</button>
       </div>
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-        <span class="muted">Current Price</span>
-        <strong id="tradeCurrentPrice">0.00</strong>
+
+      <div class="live-price-strip">
+        <div>
+          <div class="muted" style="font-size:11px;">Last Price</div>
+          <div id="tradeCurrentPrice" class="live-last-price price-up">47924.99</div>
+        </div>
+        <div class="live-meta-grid">
+          <span class="live-meta-lbl">24h High</span>
+          <span id="tradeHigh24h" class="live-meta-val" style="color:#22c55e;">0.00</span>
+          <span class="live-meta-lbl">24h Low</span>
+          <span id="tradeLow24h" class="live-meta-val" style="color:#ef4444;">0.00</span>
+          <span class="live-meta-lbl">Mark Price</span>
+          <span id="tradeMarkPrice" class="live-meta-val">0.00</span>
+        </div>
+      </div>
+
+      <div class="tf-bar" id="timeframeBar">
+        <div class="tf-left-group">
+          <button type="button" class="tf-btn active" data-tf="Time" onclick="selectTimeframe('Time')">Time</button>
+          <button type="button" class="tf-btn" data-tf="15m" onclick="selectTimeframe('15m')">15m</button>
+          <button type="button" class="tf-btn" data-tf="1h" onclick="selectTimeframe('1h')">1h</button>
+          <button type="button" class="tf-btn" data-tf="4h" onclick="selectTimeframe('4h')">4h</button>
+          <button type="button" class="tf-btn" data-tf="1D" onclick="selectTimeframe('1D')">1D</button>
+          <button type="button" id="moreIntervalsBtn" class="tf-more-btn" onclick="toggleIntervalsPanel()">More ▾</button>
+        </div>
+        <button type="button" id="followLiveBtn" class="tf-live-btn" onclick="resumeAutoFollow()">● Auto</button>
+      </div>
+
+      <div id="intervalsPanel" class="intervals-sheet hidden">
+        <div class="intervals-head">
+          <span>Intervals</span>
+          <button type="button" onclick="toggleCustomForm()" style="background:transparent; border:none; color:#f5b921; font-size:13px; font-weight:700; cursor:pointer;">Custom (+)</button>
+        </div>
+
+        <div id="intervalsChipGrid" class="intervals-grid"></div>
+
+        <div class="muted" style="font-size:12px; margin-bottom:6px;">Custom intervals</div>
+        <div id="customIntervalsList" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="custom-iv-add" onclick="toggleCustomForm()" title="Add custom interval">+</button>
+        </div>
+
+        <div id="customIntervalForm" class="custom-iv-form hidden">
+          <input id="customSecInput" class="input" type="number" min="5" max="2592000" placeholder="Seconds (e.g. 45, 120)" style="margin-bottom:0; flex:1;" />
+          <button type="button" class="btn-primary" onclick="addCustomInterval()" style="padding:9px 14px; white-space:nowrap;">Set</button>
+        </div>
+      </div>
+
+      <div id="chartWrapEl" class="chart-wrap">
+        <div id="chartOverlayInfo" class="chart-overlay-tag">Live Tick • Time</div>
+        <canvas id="livePriceCanvas" width="440" height="185"></canvas>
+        <div id="chartScrubHint" class="chart-scrub-hint">Drag left/right to scrub • Tap Auto to follow</div>
+      </div>
+
+      <div class="orderbook-card">
+        <div class="ob-ratio-text">
+          <span id="obBidRatioText" style="color:#22c55e;">Bid 50.00%</span>
+          <span id="obAskRatioText" style="color:#ef4444;">Ask 50.00%</span>
+        </div>
+        <div class="ob-ratio-bar">
+          <div id="obBidBar" class="ob-ratio-bid" style="width:50%;"></div>
+          <div id="obAskBar" class="ob-ratio-ask" style="width:50%;"></div>
+        </div>
+        <div class="ob-cols">
+          <div>
+            <div class="ob-hdr"><span>Bid Size</span><span>Bid Price</span></div>
+            <div id="obBidRows"></div>
+          </div>
+          <div>
+            <div class="ob-hdr"><span>Ask Price</span><span>Ask Size</span></div>
+            <div id="obAskRows"></div>
+          </div>
+        </div>
       </div>
 
       <div class="muted" style="margin-bottom:6px;">Time &amp; Profit</div>
-      <div class="duration-row">
-        <button type="button" class="duration-pill active" onclick="selectDuration(30, 0.10, this)">30s • +10%</button>
-      </div>
+      <div id="durationTierRow" class="duration-row"></div>
 
       <div class="muted" style="margin-bottom:6px;">Amount (USDT)</div>
-      <input id="tradeAmountInput" class="input" type="number" min="1" step="any" value="500" oninput="updateTradeEstimate()" style="margin-bottom:8px;" />
+      <input id="tradeAmountInput" class="input" type="number" min="1" step="any" value="100" oninput="updateTradeEstimate()" style="margin-bottom:8px;" />
 
       <div class="quick-row">
         <button type="button" class="quick-btn" onclick="setQuickAmount(10)">10</button>
@@ -506,12 +617,12 @@
           <strong id="tradeDurationText">30s</strong>
         </div>
         <div class="trade-summary-row">
-          <span class="muted">Est. Profit (+10%)</span>
-          <strong id="tradeEstProfit" style="color:#4ade80;">+50.00 USDT</strong>
+          <span id="tradeEstProfitLabel" class="muted">Est. Profit (+10%)</span>
+          <strong id="tradeEstProfit" style="color:#4ade80;">+10.00 USDT</strong>
         </div>
         <div class="trade-summary-row">
           <span class="muted">Est. Total Return</span>
-          <strong id="tradeEstTotal" style="color:#38bdf8;">550.00 USDT</strong>
+          <strong id="tradeEstTotal" style="color:#38bdf8;">110.00 USDT</strong>
         </div>
       </div>
 
@@ -616,6 +727,25 @@
     const USER_CACHE_KEY = 'earnmyy_user_cache';
     const FIRST_ACCOUNT_KEY = 'earnmyy_first_account';
     const LANG_STORAGE_KEY = 'earnmyy_selected_lang';
+    const CUSTOM_INTERVALS_KEY = 'earnmyy_custom_intervals_sec';
+
+    const PRESET_INTERVALS = [
+      { label: 'Time', sec: 30, rate: 0.10 },
+      { label: '1m', sec: 60, rate: 0.15 },
+      { label: '3m', sec: 180, rate: 0.20 },
+      { label: '5m', sec: 300, rate: 0.25 },
+      { label: '15m', sec: 900, rate: 0.35 },
+      { label: '30m', sec: 1800, rate: 0.45 },
+      { label: '1h', sec: 3600, rate: 0.55 },
+      { label: '2h', sec: 7200, rate: 0.62 },
+      { label: '4h', sec: 14400, rate: 0.70 },
+      { label: '6h', sec: 21600, rate: 0.75 },
+      { label: '8h', sec: 28800, rate: 0.78 },
+      { label: '12h', sec: 43200, rate: 0.80 },
+      { label: '1D', sec: 86400, rate: 0.85 },
+      { label: '1w', sec: 604800, rate: 0.90 },
+      { label: '1M', sec: 2592000, rate: 1.00 }
+    ];
 
     const LANGUAGES = [
       { code: 'de', label: 'Deutsch' },
@@ -643,8 +773,9 @@
         amount: 'Amount', allIn: 'All In', exchange: 'Exchange',
         deposit: 'Deposit', withdraw: 'Withdraw', withdrawRecord: 'Withdraw Record',
         myOrders: 'My Orders', messages: 'Messages', authentication: 'Authentication', logout: 'Logout',
-        currentPrice: 'Current Price', timeAndProfit: 'Time & Profit',
-        buyUp: 'Buy / Up', sellDown: 'Sell / Down', submit: 'SUBMIT', cancel: 'Cancel', confirm: 'Confirm',
+        currentPrice: 'Current Price', lastPrice: 'Last Price', markPrice: 'Mark Price',
+        timeAndProfit: 'Time & Profit', buyUp: 'Buy / Up', sellDown: 'Sell / Down',
+        submit: 'SUBMIT', cancel: 'Cancel', confirm: 'Confirm',
         mismatch: 'Requirements do not match.'
       },
       de: {
@@ -659,8 +790,9 @@
         amount: 'Betrag', allIn: 'Alles', exchange: 'Tauschen',
         deposit: 'Einzahlen', withdraw: 'Abheben', withdrawRecord: 'Auszahlungsverlauf',
         myOrders: 'Meine Aufträge', messages: 'Nachrichten', authentication: 'Authentifizierung', logout: 'Abmelden',
-        currentPrice: 'Aktueller Preis', timeAndProfit: 'Zeit & Gewinn',
-        buyUp: 'Kaufen / Hoch', sellDown: 'Verkaufen / Runter', submit: 'ABSENDEN', cancel: 'Abbrechen', confirm: 'Bestätigen',
+        currentPrice: 'Aktueller Preis', lastPrice: 'Letzter Preis', markPrice: 'Marktpreis',
+        timeAndProfit: 'Zeit & Gewinn', buyUp: 'Kaufen / Hoch', sellDown: 'Verkaufen / Runter',
+        submit: 'ABSENDEN', cancel: 'Abbrechen', confirm: 'Bestätigen',
         mismatch: 'Anforderungen stimmen nicht überein.'
       },
       fr: {
@@ -671,12 +803,13 @@
         login: 'Connexion', register: 'Inscription', goToLogin: 'Aller à la connexion', goToRegister: "Aller à l'inscription",
         home: 'Accueil', market: 'Marché', assets: 'Actifs', my: 'Moi',
         balance: 'Solde', pendingAmount: 'Montant en attente', earnings: 'Gains',
-        totalEarnings: 'Gains totaux', todayEarnings: 'Gains du jour', credit: 'Crédit',
+        totalEarnings: 'Gains totaux', todayEarnings: "Gains du jour", credit: 'Crédit',
         amount: 'Montant', allIn: 'Tout miser', exchange: 'Échanger',
         deposit: 'Dépôt', withdraw: 'Retrait', withdrawRecord: 'Historique des retraits',
         myOrders: 'Mes ordres', messages: 'Messages', authentication: 'Authentification', logout: 'Déconnexion',
-        currentPrice: 'Prix actuel', timeAndProfit: 'Durée & Profit',
-        buyUp: 'Acheter / Hausse', sellDown: 'Vendre / Baisse', submit: 'SOUMETTRE', cancel: 'Annuler', confirm: 'Confirmer',
+        currentPrice: 'Prix actuel', lastPrice: 'Dernier prix', markPrice: 'Prix repère',
+        timeAndProfit: 'Durée & Profit', buyUp: 'Acheter / Hausse', sellDown: 'Vendre / Baisse',
+        submit: 'SOUMETTRE', cancel: 'Annuler', confirm: 'Confirmer',
         mismatch: 'Les exigences ne correspondent pas.'
       },
       it: {
@@ -691,8 +824,9 @@
         amount: 'Importo', allIn: 'Tutto', exchange: 'Converti',
         deposit: 'Deposito', withdraw: 'Prelievo', withdrawRecord: 'Storico prelievi',
         myOrders: 'I miei ordini', messages: 'Messaggi', authentication: 'Autenticazione', logout: 'Esci',
-        currentPrice: 'Prezzo attuale', timeAndProfit: 'Tempo e profitto',
-        buyUp: 'Compra / Su', sellDown: 'Vendi / Giù', submit: 'INVIA', cancel: 'Annulla', confirm: 'Conferma',
+        currentPrice: 'Prezzo attuale', lastPrice: 'Ultimo prezzo', markPrice: 'Prezzo di riferimento',
+        timeAndProfit: 'Tempo e profitto', buyUp: 'Compra / Su', sellDown: 'Vendi / Giù',
+        submit: 'INVIA', cancel: 'Annulla', confirm: 'Conferma',
         mismatch: 'I requisiti non corrispondono.'
       },
       pt: {
@@ -707,8 +841,9 @@
         amount: 'Valor', allIn: 'Tudo', exchange: 'Converter',
         deposit: 'Depositar', withdraw: 'Sacar', withdrawRecord: 'Histórico de saques',
         myOrders: 'Meus pedidos', messages: 'Mensagens', authentication: 'Autenticação', logout: 'Sair',
-        currentPrice: 'Preço atual', timeAndProfit: 'Tempo e lucro',
-        buyUp: 'Comprar / Alta', sellDown: 'Vender / Baixa', submit: 'ENVIAR', cancel: 'Cancelar', confirm: 'Confirmar',
+        currentPrice: 'Preço atual', lastPrice: 'Último preço', markPrice: 'Preço de referência',
+        timeAndProfit: 'Tempo e lucro', buyUp: 'Comprar / Alta', sellDown: 'Vender / Baixa',
+        submit: 'ENVIAR', cancel: 'Cancelar', confirm: 'Confirmar',
         mismatch: 'Os requisitos não correspondem.'
       },
       es: {
@@ -723,8 +858,9 @@
         amount: 'Monto', allIn: 'Todo', exchange: 'Cambiar',
         deposit: 'Depositar', withdraw: 'Retirar', withdrawRecord: 'Historial de retiros',
         myOrders: 'Mis órdenes', messages: 'Mensajes', authentication: 'Autenticación', logout: 'Cerrar sesión',
-        currentPrice: 'Precio actual', timeAndProfit: 'Tiempo y ganancia',
-        buyUp: 'Comprar / Subir', sellDown: 'Vender / Bajar', submit: 'ENVIAR', cancel: 'Cancelar', confirm: 'Confirmar',
+        currentPrice: 'Precio actual', lastPrice: 'Último precio', markPrice: 'Precio de marca',
+        timeAndProfit: 'Tiempo y ganancia', buyUp: 'Comprar / Subir', sellDown: 'Vender / Bajar',
+        submit: 'ENVIAR', cancel: 'Cancelar', confirm: 'Confirmar',
         mismatch: 'Los requisitos no coinciden.'
       },
       pl: {
@@ -739,8 +875,9 @@
         amount: 'Kwota', allIn: 'Wszystko', exchange: 'Wymień',
         deposit: 'Wpłata', withdraw: 'Wypłata', withdrawRecord: 'Historia wypłat',
         myOrders: 'Moje zlecenia', messages: 'Wiadomości', authentication: 'Uwierzytelnianie', logout: 'Wyloguj',
-        currentPrice: 'Aktualna cena', timeAndProfit: 'Czas i zysk',
-        buyUp: 'Kup / W górę', sellDown: 'Sprzedaj / W dół', submit: 'WYŚLIJ', cancel: 'Anuluj', confirm: 'Potwierdź',
+        currentPrice: 'Aktualna cena', lastPrice: 'Ostatnia cena', markPrice: 'Cena mark',
+        timeAndProfit: 'Czas i zysk', buyUp: 'Kup / W górę', sellDown: 'Sprzedaj / W dół',
+        submit: 'WYŚLIJ', cancel: 'Anuluj', confirm: 'Potwierdź',
         mismatch: 'Wymagania nie są zgodne.'
       },
       ar: {
@@ -755,8 +892,9 @@
         amount: 'المبلغ', allIn: 'الكل', exchange: 'تحويل',
         deposit: 'إيداع', withdraw: 'سحب', withdrawRecord: 'سجل السحب',
         myOrders: 'طلباتي', messages: 'الرسائل', authentication: 'التوثيق', logout: 'تسجيل الخروج',
-        currentPrice: 'السعر الحالي', timeAndProfit: 'المدة والربح',
-        buyUp: 'شراء / صعود', sellDown: 'بيع / هبوط', submit: 'إرسال', cancel: 'إلغاء', confirm: 'تأكيد',
+        currentPrice: 'السعر الحالي', lastPrice: 'آخر سعر', markPrice: 'سعر المؤشر',
+        timeAndProfit: 'المدة والربح', buyUp: 'شراء / صعود', sellDown: 'بيع / هبوط',
+        submit: 'إرسال', cancel: 'إلغاء', confirm: 'تأكيد',
         mismatch: 'المتطلبات غير متطابقة.'
       },
       nl: {
@@ -771,8 +909,9 @@
         amount: 'Bedrag', allIn: 'Alles', exchange: 'Wisselen',
         deposit: 'Storten', withdraw: 'Opnemen', withdrawRecord: 'Opnamegeschiedenis',
         myOrders: 'Mijn orders', messages: 'Berichten', authentication: 'Authenticatie', logout: 'Uitloggen',
-        currentPrice: 'Huidige prijs', timeAndProfit: 'Tijd & winst',
-        buyUp: 'Kopen / Omhoog', sellDown: 'Verkopen / Omlaag', submit: 'VERZENDEN', cancel: 'Annuleren', confirm: 'Bevestigen',
+        currentPrice: 'Huidige prijs', lastPrice: 'Laatste prijs', markPrice: 'Marktprijs',
+        timeAndProfit: 'Tijd & winst', buyUp: 'Kopen / Omhoog', sellDown: 'Verkopen / Omlaag',
+        submit: 'VERZENDEN', cancel: 'Annuleren', confirm: 'Bevestigen',
         mismatch: 'Vereisten komen niet overeen.'
       },
       tr: {
@@ -787,8 +926,9 @@
         amount: 'Tutar', allIn: 'Tümü', exchange: 'Dönüştür',
         deposit: 'Yatır', withdraw: 'Çek', withdrawRecord: 'Çekim geçmişi',
         myOrders: 'Emirlerim', messages: 'Mesajlar', authentication: 'Kimlik doğrulama', logout: 'Çıkış yap',
-        currentPrice: 'Güncel fiyat', timeAndProfit: 'Süre ve kâr',
-        buyUp: 'Al / Yukarı', sellDown: 'Sat / Aşağı', submit: 'GÖNDER', cancel: 'İptal', confirm: 'Onayla',
+        currentPrice: 'Güncel fiyat', lastPrice: 'Son fiyat', markPrice: 'Gösterge fiyatı',
+        timeAndProfit: 'Süre ve kâr', buyUp: 'Al / Yukarı', sellDown: 'Sat / Aşağı',
+        submit: 'GÖNDER', cancel: 'İptal', confirm: 'Onayla',
         mismatch: 'Gereksinimler eşleşmiyor.'
       }
     };
@@ -839,7 +979,7 @@
       { symbol: 'MATIC/USDT', code: 'MATIC', icon: 'M', vol: 'Vol: 225.60', price: '0.3794', change: '0.00%', up: false },
       { symbol: 'DOT/USDT', code: 'DOT', icon: '●', vol: 'Vol: 3.08M', price: '0.55', change: '+1.48%', up: true },
       { symbol: 'WBTC/USDT', code: 'WBTC', icon: 'W', vol: 'Vol: 44.64', price: '47934.19', change: '+1.16%', up: true },
-      { symbol: 'DAI/USDT', code: 'DAI', icon: '◈', vol: 'Vol: 0.00', price: '0.00', change: '0.00%', up: false },
+      { symbol: 'DAI/USDT', code: 'DAI', icon: '◈', vol: 'Vol: 0.00', price: '1.00', change: '0.00%', up: false },
       { symbol: 'AVAX/USDT', code: 'AVAX', icon: 'A', vol: 'Vol: 1.54M', price: '5.79', change: '+0.94%', up: true },
       { symbol: 'LINK/USDT', code: 'LINK', icon: '⬡', vol: 'Vol: 1.10M', price: '1.01', change: '+0.70%', up: true },
       { symbol: 'UNI/USDT', code: 'UNI', icon: '🦄', vol: 'Vol: 2.77M', price: '3.92', change: '+3.87%', up: true },
@@ -885,9 +1025,36 @@
       ]
     };
 
+    const marketRuntime = {};
+    PAIRS.forEach((p) => {
+      const base = Math.max(0.0001, Number(p.price) || 1);
+      const dec = (String(p.price).split('.')[1] || '').length;
+      const pctNum = parseFloat(String(p.change).replace('%', '')) || 0;
+      const history = [];
+      let cur = base * (1 - pctNum / 200);
+      for (let i = 0; i < 80; i++) {
+        const wave = Math.sin(i * 0.35) * (base * 0.0018) + (Math.random() - 0.48) * (base * 0.0019);
+        cur = Math.max(0.00001, cur + wave);
+        history.push(Number(cur.toFixed(Math.min(Math.max(dec, 2), 5))));
+      }
+      history[history.length - 1] = base;
+      marketRuntime[p.symbol] = {
+        basePrice: base,
+        currentPrice: base,
+        high24h: Number((base * 1.016).toFixed(Math.min(Math.max(dec, 2), 5))),
+        low24h: Number((base * 0.984).toFixed(Math.min(Math.max(dec, 2), 5))),
+        pct: pctNum,
+        decimals: Math.min(Math.max(dec, 2), 5),
+        history
+      };
+    });
+
+    let selectedPairIdx = 0;
     let selectedPair = PAIRS[0];
+    let selectedTimeframeLabel = 'Time';
     let selectedDuration = 30;
     let selectedProfitRate = 0.10;
+    let customIntervalsSec = loadCustomIntervals();
     let currentCaptcha = '0901';
     let currentSlide = 0;
     let slideTimer = null;
@@ -895,6 +1062,523 @@
     let selectedDepositWalletIdx = 0;
     let passwordMode = 'login';
     let latestBalance = 0;
+    let isTradeModalOpen = false;
+
+    let chartPanOffset = 0;
+    let isScrubbingChart = false;
+    let scrubStartX = 0;
+    let scrubStartOffset = 0;
+    let scrubInspectIdx = null;
+
+    function loadCustomIntervals() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_INTERVALS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(Number).filter(n => n >= 5 && n <= 2592000) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCustomIntervals() {
+      try {
+        localStorage.setItem(CUSTOM_INTERVALS_KEY, JSON.stringify(customIntervalsSec));
+      } catch (_) {}
+    }
+
+    function calcProfitRateBySeconds(sec) {
+      const s = Number(sec) || 30;
+      if (s <= 30) return 0.10;
+      if (s <= 60) return 0.15;
+      if (s <= 180) return 0.20;
+      if (s <= 300) return 0.25;
+      if (s <= 900) return 0.35;
+      if (s <= 1800) return 0.45;
+      if (s <= 3600) return 0.55;
+      if (s <= 14400) return 0.70;
+      if (s <= 86400) return 0.85;
+      return 1.00;
+    }
+
+    function formatDurationLabel(sec) {
+      const s = Number(sec) || 30;
+      if (s < 60) return `${s}s`;
+      if (s < 3600) return `${Math.round(s / 60)}m`;
+      if (s < 86400) return `${Math.round(s / 3600)}h`;
+      return `${Math.round(s / 86400)}d`;
+    }
+
+    function getAvailableDurationOptions() {
+      const baseOptions = [
+        { label: formatDurationLabel(selectedDuration), sec: selectedDuration, rate: selectedProfitRate },
+        { label: '30s', sec: 30, rate: 0.10 },
+        { label: '60s', sec: 60, rate: 0.15 },
+        { label: '300s', sec: 300, rate: 0.25 },
+        { label: '900s', sec: 900, rate: 0.35 },
+        { label: '3600s', sec: 3600, rate: 0.55 }
+      ];
+      const unique = [];
+      const seen = new Set();
+      baseOptions.forEach(opt => {
+        if (!seen.has(opt.sec)) {
+          seen.add(opt.sec);
+          unique.push(opt);
+        }
+      });
+      return unique.slice(0, 3);
+    }
+
+    function renderDurationTierButtons() {
+      const row = document.getElementById('durationTierRow');
+      if (!row) return;
+      const opts = getAvailableDurationOptions();
+      row.innerHTML = opts.map(opt => {
+        const pct = Math.round(opt.rate * 100);
+        const isAct = opt.sec === selectedDuration;
+        return `<button type="button" class="duration-pill ${isAct ? 'active' : ''}" onclick="selectDuration(${opt.sec}, ${opt.rate}, this)">${opt.label} • +${pct}%</button>`;
+      }).join('');
+    }
+
+    function renderIntervalsPanel() {
+      const grid = document.getElementById('intervalsChipGrid');
+      if (grid) {
+        grid.innerHTML = PRESET_INTERVALS.map(iv => {
+          const isAct = selectedTimeframeLabel === iv.label && selectedDuration === iv.sec;
+          const pct = Math.round(iv.rate * 100);
+          return `<button type="button" class="iv-chip ${isAct ? 'active' : ''}" onclick="chooseIntervalPreset('${iv.label}', ${iv.sec}, ${iv.rate})">${iv.label} (+${pct}%)</button>`;
+        }).join('');
+      }
+
+      const customList = document.getElementById('customIntervalsList');
+      if (customList) {
+        const chipsHtml = customIntervalsSec.map(sec => {
+          const rate = calcProfitRateBySeconds(sec);
+          const pct = Math.round(rate * 100);
+          const lbl = `${sec}s`;
+          const isAct = selectedDuration === sec && selectedTimeframeLabel === lbl;
+          return `<button type="button" class="iv-chip ${isAct ? 'active' : ''}" style="padding:8px 12px;" onclick="chooseIntervalPreset('${lbl}', ${sec}, ${rate})">${lbl} (+${pct}%)</button>`;
+        }).join('');
+        customList.innerHTML = `${chipsHtml}<button type="button" class="custom-iv-add" onclick="toggleCustomForm()" title="Add custom interval">+</button>`;
+      }
+    }
+
+    function toggleIntervalsPanel() {
+      const panel = document.getElementById('intervalsPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderIntervalsPanel();
+      }
+    }
+
+    function toggleCustomForm() {
+      const form = document.getElementById('customIntervalForm');
+      if (!form) return;
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        const inp = document.getElementById('customSecInput');
+        if (inp) inp.focus();
+      }
+    }
+
+    function addCustomInterval() {
+      const inp = document.getElementById('customSecInput');
+      const sec = Math.floor(Number(inp && inp.value));
+      if (!sec || sec < 5 || sec > 2592000) {
+        return showNotice('Enter custom time between 5 and 2592000 seconds.');
+      }
+      if (!customIntervalsSec.includes(sec)) {
+        customIntervalsSec.push(sec);
+        customIntervalsSec.sort((a, b) => a - b);
+        saveCustomIntervals();
+      }
+      const rate = calcProfitRateBySeconds(sec);
+      if (inp) inp.value = '';
+      document.getElementById('customIntervalForm').classList.add('hidden');
+      chooseIntervalPreset(`${sec}s`, sec, rate);
+    }
+
+    function chooseIntervalPreset(label, sec, rate) {
+      selectedTimeframeLabel = label;
+      selectedDuration = Number(sec) || 30;
+      selectedProfitRate = Number(rate) || calcProfitRateBySeconds(selectedDuration);
+      chartPanOffset = 0;
+      scrubInspectIdx = null;
+      document.querySelectorAll('#timeframeBar .tf-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tf === label);
+      });
+      renderIntervalsPanel();
+      renderDurationTierButtons();
+      updateTradeEstimate();
+      if (isTradeModalOpen) {
+        renderTradeLivePanel();
+      }
+    }
+
+    function selectTimeframe(tf) {
+      const found = PRESET_INTERVALS.find(item => item.label === tf);
+      if (found) {
+        chooseIntervalPreset(found.label, found.sec, found.rate);
+      }
+    }
+
+    function syncLiveFollowButton() {
+      const btn = document.getElementById('followLiveBtn');
+      if (!btn) return;
+      if (chartPanOffset === 0 && scrubInspectIdx === null) {
+        btn.textContent = '● Auto';
+        btn.classList.remove('paused');
+      } else {
+        btn.textContent = '↺ Auto';
+        btn.classList.add('paused');
+      }
+    }
+
+    function resumeAutoFollow() {
+      chartPanOffset = 0;
+      scrubInspectIdx = null;
+      syncLiveFollowButton();
+      if (isTradeModalOpen) {
+        renderTradeLivePanel();
+      }
+    }
+
+    function formatPrice(val, decimals) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return '0.00';
+      return n.toFixed(decimals ?? 2);
+    }
+
+    function tickMarketPrices() {
+      PAIRS.forEach((p, idx) => {
+        const st = marketRuntime[p.symbol];
+        if (!st) return;
+
+        const stepPct = (Math.random() - 0.495) * 0.0032;
+        let nextPrice = st.currentPrice * (1 + stepPct);
+        const minBound = st.basePrice * 0.94;
+        const maxBound = st.basePrice * 1.06;
+        if (nextPrice < minBound) nextPrice = minBound * 1.001;
+        if (nextPrice > maxBound) nextPrice = maxBound * 0.999;
+
+        nextPrice = Number(nextPrice.toFixed(st.decimals));
+        st.currentPrice = nextPrice;
+        if (nextPrice > st.high24h) st.high24h = nextPrice;
+        if (nextPrice < st.low24h) st.low24h = nextPrice;
+
+        st.history.push(nextPrice);
+        if (st.history.length > 90) st.history.shift();
+
+        const diffPct = ((nextPrice - st.basePrice) / st.basePrice) * 100 + (parseFloat(p.change) || 0);
+        st.pct = Number(diffPct.toFixed(2));
+        p.price = formatPrice(nextPrice, st.decimals);
+        p.up = st.pct >= 0;
+        p.change = `${st.pct >= 0 ? '+' : ''}${st.pct.toFixed(2)}%`;
+
+        const priceEl = document.getElementById(`pairPrice_${idx}`);
+        const badgeEl = document.getElementById(`pairBadge_${idx}`);
+        if (priceEl) {
+          priceEl.textContent = p.price;
+          priceEl.className = `pair-price ${p.up ? 'price-up' : 'price-down'}`;
+        }
+        if (badgeEl) {
+          badgeEl.textContent = p.change;
+          badgeEl.className = p.up ? 'badge-up' : 'badge-down';
+        }
+      });
+
+      if (isTradeModalOpen) {
+        renderTradeLivePanel();
+      }
+    }
+
+    function renderOrderBook(st) {
+      const step = Math.max(0.01, Number((st.currentPrice * 0.00025).toFixed(st.decimals)));
+      const bidCount = 10;
+      const askCount = 10;
+      let bidTotalVol = 0;
+      let askTotalVol = 0;
+
+      const bids = [];
+      const asks = [];
+      for (let i = 0; i < bidCount; i++) {
+        const bPrice = Number((st.currentPrice - step * (i + 1)).toFixed(st.decimals));
+        const bSize = Math.floor(8 + Math.random() * 240);
+        bidTotalVol += bSize;
+        bids.push({ price: bPrice, size: bSize });
+      }
+      for (let i = 0; i < askCount; i++) {
+        const aPrice = Number((st.currentPrice + step * (i + 1)).toFixed(st.decimals));
+        const aSize = Math.floor(8 + Math.random() * 240);
+        askTotalVol += aSize;
+        asks.push({ price: aPrice, size: aSize });
+      }
+
+      const sumVol = Math.max(1, bidTotalVol + askTotalVol);
+      const bidPct = ((bidTotalVol / sumVol) * 100).toFixed(2);
+      const askPct = (100 - Number(bidPct)).toFixed(2);
+
+      const bidRatioText = document.getElementById('obBidRatioText');
+      const askRatioText = document.getElementById('obAskRatioText');
+      const bidBar = document.getElementById('obBidBar');
+      const askBar = document.getElementById('obAskBar');
+      if (bidRatioText) bidRatioText.textContent = `Bid ${bidPct}%`;
+      if (askRatioText) askRatioText.textContent = `Ask ${askPct}%`;
+      if (bidBar) bidBar.style.width = `${bidPct}%`;
+      if (askBar) askBar.style.width = `${askPct}%`;
+
+      const bidRowsEl = document.getElementById('obBidRows');
+      const askRowsEl = document.getElementById('obAskRows');
+      if (bidRowsEl) {
+        bidRowsEl.innerHTML = bids.map(b =>
+          `<div class="ob-row"><span>${b.size}</span><span class="ob-bid-price">${formatPrice(b.price, st.decimals)}</span></div>`
+        ).join('');
+      }
+      if (askRowsEl) {
+        askRowsEl.innerHTML = asks.map(a =>
+          `<div class="ob-row"><span class="ob-ask-price">${formatPrice(a.price, st.decimals)}</span><span>${a.size}</span></div>`
+        ).join('');
+      }
+    }
+
+    function getSeriesForTimeframe(st, tf) {
+      const raw = st.history.length > 1 ? st.history : [st.currentPrice, st.currentPrice];
+      const factorMap = {
+        'Time': 1.0,
+        '15m': 1.4,
+        '1h': 2.1,
+        '4h': 3.2,
+        '1D': 4.6
+      };
+      const mult = factorMap[tf] || Math.min(5.0, 1 + Math.log10(Math.max(10, selectedDuration)) * 0.6);
+      const lastVal = raw[raw.length - 1];
+      return raw.map((v, idx) => {
+        if (idx === raw.length - 1) return lastVal;
+        const delta = (v - lastVal) * mult;
+        return Number(Math.max(0.00001, lastVal + delta).toFixed(st.decimals));
+      });
+    }
+
+    function getVisibleSlice(fullSeries) {
+      const visibleCount = 36;
+      const maxOffset = Math.max(0, fullSeries.length - visibleCount);
+      if (chartPanOffset > maxOffset) chartPanOffset = maxOffset;
+      if (chartPanOffset < 0) chartPanOffset = 0;
+      const endIdx = Math.max(2, fullSeries.length - chartPanOffset);
+      const startIdx = Math.max(0, endIdx - visibleCount);
+      return fullSeries.slice(startIdx, endIdx);
+    }
+
+    function renderPriceChart(st) {
+      const canvas = document.getElementById('livePriceCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g++) {
+        const gy = (h / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w - 64, gy);
+        ctx.stroke();
+      }
+
+      const fullPts = getSeriesForTimeframe(st, selectedTimeframeLabel);
+      const pts = getVisibleSlice(fullPts);
+
+      let minV = Math.min(...pts);
+      let maxV = Math.max(...pts);
+      if (minV === maxV) {
+        minV *= 0.999;
+        maxV *= 1.001;
+      }
+      const pad = (maxV - minV) * 0.14;
+      minV -= pad;
+      maxV += pad;
+
+      const plotW = w - 68;
+      const plotH = h - 28;
+      const topPad = 12;
+
+      const coords = pts.map((val, idx) => {
+        const x = (idx / Math.max(1, pts.length - 1)) * plotW;
+        const y = topPad + (1 - (val - minV) / (maxV - minV)) * plotH;
+        return { x, y, val };
+      });
+
+      const isUp = pts[pts.length - 1] >= pts[0];
+      const lineColor = isUp ? '#22c55e' : '#ef4444';
+      const fillTop = isUp ? 'rgba(34, 197, 94, 0.26)' : 'rgba(239, 68, 68, 0.26)';
+
+      const grad = ctx.createLinearGradient(0, topPad, 0, h);
+      grad.addColorStop(0, fillTop);
+      grad.addColorStop(1, 'rgba(16, 19, 24, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, h - 10);
+      coords.forEach(c => ctx.lineTo(c.x, c.y));
+      ctx.lineTo(coords[coords.length - 1].x, h - 10);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      coords.forEach((c, idx) => {
+        if (idx === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const lastPt = coords[coords.length - 1];
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(0, lastPt.y);
+      ctx.lineTo(w - 64, lastPt.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(lastPt.x, lastPt.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = lineColor;
+      ctx.fill();
+
+      if (scrubInspectIdx !== null && coords[scrubInspectIdx]) {
+        const sp = coords[scrubInspectIdx];
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sp.x, topPad);
+        ctx.lineTo(sp.x, h - 10);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '10px monospace';
+      ctx.fillText(formatPrice(maxV, st.decimals), plotW + 6, topPad + 8);
+      ctx.fillText(formatPrice(minV, st.decimals), plotW + 6, h - 12);
+
+      const activePt = (scrubInspectIdx !== null && coords[scrubInspectIdx]) ? coords[scrubInspectIdx] : lastPt;
+      ctx.fillStyle = (scrubInspectIdx !== null) ? '#38bdf8' : lineColor;
+      ctx.fillRect(plotW + 4, Math.max(4, Math.min(h - 22, activePt.y - 8)), 58, 16);
+      ctx.fillStyle = '#0b0e13';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(formatPrice(activePt.val, st.decimals), plotW + 6, Math.max(15, Math.min(h - 11, activePt.y + 3)));
+
+      syncLiveFollowButton();
+    }
+
+    function setupChartPanAndScrub() {
+      const wrap = document.getElementById('chartWrapEl');
+      const canvas = document.getElementById('livePriceCanvas');
+      if (!wrap || !canvas || wrap.dataset.bound === '1') return;
+      wrap.dataset.bound = '1';
+
+      function getClientX(ev) {
+        if (ev.touches && ev.touches.length) return ev.touches[0].clientX;
+        if (ev.changedTouches && ev.changedTouches.length) return ev.changedTouches[0].clientX;
+        return ev.clientX;
+      }
+
+      function onStart(ev) {
+        const st = marketRuntime[selectedPair.symbol];
+        if (!st) return;
+        isScrubbingChart = true;
+        wrap.classList.add('dragging');
+        scrubStartX = getClientX(ev);
+        scrubStartOffset = chartPanOffset;
+
+        const rect = canvas.getBoundingClientRect();
+        const plotW = Math.max(1, rect.width - 68);
+        const relX = Math.max(0, Math.min(plotW, scrubStartX - rect.left));
+        const pts = getVisibleSlice(getSeriesForTimeframe(st, selectedTimeframeLabel));
+        scrubInspectIdx = Math.round((relX / plotW) * Math.max(1, pts.length - 1));
+        renderTradeLivePanel();
+      }
+
+      function onMove(ev) {
+        if (!isScrubbingChart) return;
+        const st = marketRuntime[selectedPair.symbol];
+        if (!st) return;
+        const curX = getClientX(ev);
+        const dx = curX - scrubStartX;
+
+        const rect = canvas.getBoundingClientRect();
+        const plotW = Math.max(1, rect.width - 68);
+        const fullPts = getSeriesForTimeframe(st, selectedTimeframeLabel);
+        const maxOffset = Math.max(0, fullPts.length - 36);
+        const stepShift = Math.round((dx / plotW) * 28);
+        chartPanOffset = Math.max(0, Math.min(maxOffset, scrubStartOffset + stepShift));
+
+        const relX = Math.max(0, Math.min(plotW, curX - rect.left));
+        const pts = getVisibleSlice(fullPts);
+        scrubInspectIdx = Math.round((relX / plotW) * Math.max(1, pts.length - 1));
+        renderTradeLivePanel();
+      }
+
+      function onEnd() {
+        if (!isScrubbingChart) return;
+        isScrubbingChart = false;
+        wrap.classList.remove('dragging');
+        renderTradeLivePanel();
+      }
+
+      wrap.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+
+      wrap.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    function renderTradeLivePanel() {
+      const st = marketRuntime[selectedPair.symbol];
+      if (!st) return;
+
+      const priceEl = document.getElementById('tradeCurrentPrice');
+      const badgeEl = document.getElementById('tradePairBadge');
+      const highEl = document.getElementById('tradeHigh24h');
+      const lowEl = document.getElementById('tradeLow24h');
+      const markEl = document.getElementById('tradeMarkPrice');
+      const overlayEl = document.getElementById('chartOverlayInfo');
+
+      const formattedCur = formatPrice(st.currentPrice, st.decimals);
+      const pctStr = `+${Math.round(selectedProfitRate * 100)}%`;
+      if (priceEl) {
+        priceEl.textContent = formattedCur;
+        priceEl.className = `live-last-price ${st.pct >= 0 ? 'price-up' : 'price-down'}`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = selectedPair.change;
+        badgeEl.className = selectedPair.up ? 'badge-up' : 'badge-down';
+      }
+      if (highEl) highEl.textContent = formatPrice(st.high24h, st.decimals);
+      if (lowEl) lowEl.textContent = formatPrice(st.low24h, st.decimals);
+      if (markEl) markEl.textContent = formatPrice(st.currentPrice * 0.9998, st.decimals);
+
+      if (overlayEl) {
+        const pts = getVisibleSlice(getSeriesForTimeframe(st, selectedTimeframeLabel));
+        const inspectVal = (scrubInspectIdx !== null && pts[scrubInspectIdx] !== undefined)
+          ? ` • Pick ${formatPrice(pts[scrubInspectIdx], st.decimals)}`
+          : '';
+        overlayEl.textContent = `${selectedPair.symbol} • ${selectedTimeframeLabel} (${selectedDuration}s • ${pctStr})${inspectVal}`;
+      }
+
+      renderPriceChart(st);
+      renderOrderBook(st);
+    }
 
     function getLang() {
       const raw = (localStorage.getItem(LANG_STORAGE_KEY) || localStorage.getItem('lang') || 'en').toLowerCase();
@@ -1286,8 +1970,8 @@
               </div>
             </div>
             <div class="pair-right">
-              <div class="pair-price ${p.up ? 'price-up' : 'price-down'}">${p.price}</div>
-              <span class="${p.up ? 'badge-up' : 'badge-down'}">${p.change}</span>
+              <div id="pairPrice_${idx}" class="pair-price ${p.up ? 'price-up' : 'price-down'}">${p.price}</div>
+              <span id="pairBadge_${idx}" class="${p.up ? 'badge-up' : 'badge-down'}">${p.change}</span>
             </div>
           </div>
         `;
@@ -1372,11 +2056,15 @@
     }
 
     function selectDuration(seconds, rate, btn) {
-      selectedDuration = seconds;
-      selectedProfitRate = rate;
-      document.querySelectorAll('.duration-pill').forEach(el => el.classList.remove('active'));
+      selectedDuration = Number(seconds) || 30;
+      selectedProfitRate = Number(rate) || calcProfitRateBySeconds(selectedDuration);
+      selectedTimeframeLabel = formatDurationLabel(selectedDuration);
+      document.querySelectorAll('#durationTierRow .duration-pill').forEach(el => el.classList.remove('active'));
       if (btn) btn.classList.add('active');
       updateTradeEstimate();
+      if (isTradeModalOpen) {
+        renderTradeLivePanel();
+      }
     }
 
     function setQuickAmount(val) {
@@ -1392,31 +2080,55 @@
 
     function updateTradeEstimate() {
       const amt = Math.max(0, Number(document.getElementById('tradeAmountInput').value || 0));
+      const pct = Math.round(selectedProfitRate * 100);
       const profit = Number((amt * selectedProfitRate).toFixed(2));
       const total = Number((amt + profit).toFixed(2));
-      document.getElementById('tradeDurationText').textContent = `${selectedDuration}s`;
+      document.getElementById('tradeDurationText').textContent = `${selectedDuration}s (${selectedTimeframeLabel})`;
+      document.getElementById('tradeEstProfitLabel').textContent = `Est. Profit (+${pct}%)`;
       document.getElementById('tradeEstProfit').textContent = `+${profit.toFixed(2)} USDT`;
       document.getElementById('tradeEstTotal').textContent = `${total.toFixed(2)} USDT`;
     }
 
     function openTradeModal(idx) {
+      selectedPairIdx = idx;
       selectedPair = PAIRS[idx] || PAIRS[0];
+      selectedTimeframeLabel = 'Time';
       selectedDuration = 30;
       selectedProfitRate = 0.10;
+      chartPanOffset = 0;
+      scrubInspectIdx = null;
+      isTradeModalOpen = true;
+
+      setupChartPanAndScrub();
+      document.getElementById('intervalsPanel').classList.add('hidden');
+      document.getElementById('customIntervalForm').classList.add('hidden');
+      document.querySelectorAll('#timeframeBar .tf-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tf === 'Time');
+      });
+
       document.getElementById('tradePairTitle').textContent = selectedPair.symbol;
-      document.getElementById('tradeCurrentPrice').textContent = selectedPair.price;
+      renderDurationTierButtons();
+      renderIntervalsPanel();
       updateTradeEstimate();
+      renderTradeLivePanel();
       document.getElementById('tradeModal').classList.remove('hidden');
       translateAll(getLang());
     }
 
     function closeTradeModal() {
+      isTradeModalOpen = false;
+      isScrubbingChart = false;
+      scrubInspectIdx = null;
       document.getElementById('tradeModal').classList.add('hidden');
     }
 
     async function submitTrade(side) {
       const amount = Number(document.getElementById('tradeAmountInput').value);
       if (!amount || amount <= 0) return showNotice('Please enter a valid amount.');
+
+      const st = marketRuntime[selectedPair.symbol];
+      const entryPrice = st ? formatPrice(st.currentPrice, st.decimals) : selectedPair.price;
+      const pct = Math.round(selectedProfitRate * 100);
 
       const res = await fetch('/api/play', {
         method: 'POST',
@@ -1429,15 +2141,18 @@
           symbol: selectedPair.symbol,
           side,
           amount,
-          duration: selectedDuration
+          duration: selectedDuration,
+          profitRate: selectedProfitRate,
+          timeframe: selectedTimeframeLabel,
+          entryPrice
         })
       });
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Order failed');
       closeTradeModal();
-      showNotice(data.message || `Order placed (${selectedDuration}s)! Settling...`);
+      showNotice(data.message || `Order placed (${selectedDuration}s • +${pct}%, entry ${entryPrice})! Settling...`);
       await fetchMe();
-      setTimeout(fetchMe, selectedDuration * 1000 + 1000);
+      setTimeout(fetchMe, Math.min(selectedDuration * 1000 + 1000, 35000));
     }
 
     function openAuthFormModal(title) {
@@ -1534,6 +2249,7 @@
     refreshCaptcha();
     applyFirstAccountNamePrefill();
     switchAuthTab('register');
+    setInterval(tickMarketPrices, 1200);
     if (getToken()) {
       enterApp();
     }
