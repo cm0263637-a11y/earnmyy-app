@@ -510,26 +510,30 @@
       loadUsers();
     }
 
-    async function loadUsers() {
+    async function loadUsers(silent = false) {
       const q = document.getElementById('fAccount').value.trim().toLowerCase();
       const stateFilter = document.getElementById('fState').value;
       const msg = document.getElementById('usersMsg');
       const tbody = document.getElementById('usersBody');
-      msg.textContent = 'Loading members...';
-      tbody.innerHTML = '';
+      if (!silent) {
+        msg.textContent = 'Loading members...';
+        tbody.innerHTML = '';
+      }
 
       try {
         const res = await fetch('/api/agent/users', { headers: headers() });
         const data = await res.json();
         if (!res.ok) {
-          msg.textContent = `${data.error || data.message || 'Failed to load users.'} (HTTP ${res.status})`;
+          if (!silent) {
+            msg.textContent = `${data.error || data.message || 'Failed to load users.'} (HTTP ${res.status})`;
+          }
           return;
         }
         allUsers = Array.isArray(data) ? data : (data.users || []);
 
         const filtered = allUsers.filter(u => {
           const acc = String(u.phone || u.username || u.email || u.id || '').toLowerCase();
-          const matchQ = !q || acc.includes(q) || String(u.id).includes(q);
+          const matchQ = !q || acc.includes(q) || String(u.id || '').includes(q);
           const canPlay = u.can_play === undefined ? true : Boolean(u.can_play);
           const matchState =
             stateFilter === 'all' ||
@@ -540,16 +544,19 @@
 
         if (!filtered.length) {
           msg.textContent = 'No matching accounts found.';
+          tbody.innerHTML = '';
           return;
         }
         msg.textContent = `Total accounts: ${filtered.length}`;
 
-        tbody.innerHTML = filtered.map(u => {
-          const accName = u.phone || u.username || u.email || ('User #' + u.id);
+        tbody.innerHTML = filtered.map((u, idx) => {
+          const uid = u.id ?? (idx + 1);
+          const accName = u.phone || u.username || u.email || ('User #' + uid);
           const canPlay = u.can_play === undefined ? true : Boolean(u.can_play);
           const bal = Number(u.balance ?? 0).toFixed(2);
           const credit = u.credit ?? 100;
           const earn = Number(u.total_earning ?? 0).toFixed(2);
+          const safeAcc = String(accName).replace(/'/g, "\\'");
 
           return `
             <tr>
@@ -560,15 +567,15 @@
               <td>${earn}</td>
               <td>
                 <div class="ops">
-                  <button class="btn-revise" onclick="openReviseById(${Number(u.id)})">Revise</button>
-                  <button class="btn-sub" onclick="togglePlay(${Number(u.id)}, ${!canPlay})">${canPlay ? 'Freeze' : 'Enable'}</button>
+                  <button class="btn-revise" onclick="openReviseById('${encodeURIComponent(String(uid))}', '${safeAcc}')">Revise</button>
+                  <button class="btn-sub" onclick="togglePlay('${encodeURIComponent(String(uid))}', '${safeAcc}', ${!canPlay})">${canPlay ? 'Freeze' : 'Enable'}</button>
                 </div>
               </td>
             </tr>
           `;
         }).join('');
       } catch (e) {
-        msg.textContent = 'Failed to load users.';
+        if (!silent) msg.textContent = 'Failed to load users.';
       }
     }
 
@@ -596,7 +603,7 @@
         }
 
         searchedUser = data.user;
-        const canPlay = Boolean(data.user.can_play);
+        const canPlay = data.user.can_play === undefined ? true : Boolean(data.user.can_play);
         toggleBtn.disabled = false;
         toggleBtn.textContent = canPlay ? 'Freeze Play (ပိတ်မည်)' : 'Enable Play (ဖွင့်မည်)';
 
@@ -630,8 +637,8 @@
 
     async function toggleSearchedPlay() {
       if (!searchedUser) return;
-      const nextCanPlay = !Boolean(searchedUser.can_play);
-      await togglePlay(searchedUser.id, nextCanPlay);
+      const currentCanPlay = searchedUser.can_play === undefined ? true : Boolean(searchedUser.can_play);
+      await togglePlay(searchedUser.id, searchedUser.phone, !currentCanPlay);
       await lookupAccountOrders();
     }
 
@@ -796,8 +803,9 @@
       loadDeposits();
     }
 
-    function openReviseById(userId) {
-      const user = allUsers.find(u => Number(u.id) === Number(userId));
+    function openReviseById(encodedId, phoneName) {
+      const rawId = decodeURIComponent(encodedId);
+      const user = allUsers.find(u => String(u.id) === rawId || String(u.phone) === phoneName);
       if (!user) return;
       openRevise(user);
     }
@@ -831,7 +839,7 @@
       const res = await fetch('/api/agent/adjust-balance', {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ userId: editingUser.id, delta, note })
+        body: JSON.stringify({ userId: editingUser.id, phone: editingUser.phone, delta, note })
       });
       const data = await res.json();
       alert(data.message || data.error || 'Updated');
@@ -841,11 +849,12 @@
       }
     }
 
-    async function togglePlay(userId, canPlay) {
+    async function togglePlay(encodedId, phoneName, canPlay) {
+      const rawId = decodeURIComponent(encodedId);
       const res = await fetch('/api/agent/toggle-play', {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ userId, canPlay })
+        body: JSON.stringify({ userId: rawId, phone: phoneName, canPlay })
       });
       const data = await res.json();
       alert(data.message || data.error || 'Updated');
@@ -867,7 +876,7 @@
       const users = Array.isArray(data) ? data : (data.users || []);
       const target = users.find(u =>
         String(u.phone || '').toLowerCase() === accInput ||
-        String(u.id) === accInput
+        String(u.id || '').toLowerCase() === accInput
       );
 
       if (!target) {
@@ -878,7 +887,7 @@
       const adjRes = await fetch('/api/agent/adjust-balance', {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ userId: target.id, delta, note: 'Direct adjust' })
+        body: JSON.stringify({ userId: target.id, phone: target.phone, delta, note: 'Direct adjust' })
       });
       const adjData = await adjRes.json();
       alert(adjData.message || adjData.error || 'Done');
@@ -888,7 +897,12 @@
       }
     }
 
-    if (token) enterApp();
+    if (token) {
+      enterApp();
+    }
+    setInterval(() => {
+      if (token) loadUsers(true);
+    }, 5000);
   </script>
 </body>
 </html>
