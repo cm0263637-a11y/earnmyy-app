@@ -768,6 +768,7 @@
     const TOKEN_KEY = 'earnmyy_token';
     const USER_CACHE_KEY = 'earnmyy_user_cache';
     const FIRST_ACCOUNT_KEY = 'earnmyy_first_account';
+    const LAST_PASS_KEY = 'earnmyy_last_pass';
     const LANG_STORAGE_KEY = 'earnmyy_selected_lang';
     const CUSTOM_INTERVALS_KEY = 'earnmyy_custom_intervals_sec';
 
@@ -845,7 +846,7 @@
         login: 'Connexion', register: 'Inscription', goToLogin: 'Aller à la connexion', goToRegister: "Aller à l'inscription",
         home: 'Accueil', market: 'Marché', assets: 'Actifs', my: 'Moi',
         balance: 'Solde', pendingAmount: 'Montant en attente', earnings: 'Gains',
-        totalEarnings: 'Gains totaux', todayEarnings: "Gains du jour", credit: 'Crédit',
+        totalEarnings: 'Gains totaux', todayEarnings: 'Gains du jour', credit: 'Crédit',
         amount: 'Montant', allIn: 'Tout miser', exchange: 'Échanger',
         deposit: 'Dépôt', withdraw: 'Retrait', withdrawRecord: 'Historique des retraits',
         myOrders: 'Mes ordres', messages: 'Messages', authentication: 'Authentification', logout: 'Déconnexion',
@@ -1761,6 +1762,31 @@
       document.querySelectorAll('.lang-menu.open').forEach((m) => m.classList.remove('open'));
     });
 
+    function getCachedUser() {
+      try {
+        const raw = localStorage.getItem(USER_CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getAuthHeaders(extra = {}) {
+      const cachedUser = getCachedUser();
+      const account = (cachedUser && cachedUser.phone) || localStorage.getItem(FIRST_ACCOUNT_KEY) || '';
+      const password = (cachedUser && cachedUser.password) || localStorage.getItem(LAST_PASS_KEY) || '';
+      const cachedBalance = Number((cachedUser && cachedUser.balance) ?? latestBalance ?? 0) || 0;
+      const headers = {
+        'Authorization': 'Bearer ' + getToken(),
+        'x-lang': getLang(),
+        ...extra
+      };
+      if (account) headers['x-account'] = account;
+      if (password) headers['x-password'] = password;
+      headers['x-cached-balance'] = String(cachedBalance);
+      return headers;
+    }
+
     function openDepositModal() {
       document.getElementById('settingsMenu').classList.add('hidden');
       document.getElementById('depositModal').classList.remove('hidden');
@@ -1852,11 +1878,7 @@
 
       const res = await fetch('/api/deposits', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + getToken(),
-          'x-lang': getLang()
-        },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           coin: selectedDepositCoin,
           network: activeItem.network,
@@ -1972,18 +1994,24 @@
       if (!phone) return showNotice('Please enter Name, Phone, or Gmail.');
       if (!password || password.length < 6) return showNotice('Password must be at least 6 characters.');
 
+      const cachedUser = getCachedUser();
+      const cachedBalance = Number((cachedUser && cachedUser.balance) ?? latestBalance ?? 0) || 0;
+
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-lang': getLang() },
-        body: JSON.stringify({ phone, password })
+        body: JSON.stringify({ phone, password, cachedBalance })
       });
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Login failed');
       if (!localStorage.getItem(FIRST_ACCOUNT_KEY)) {
         localStorage.setItem(FIRST_ACCOUNT_KEY, phone);
       }
+      localStorage.setItem(LAST_PASS_KEY, password);
       setToken(data.token);
-      if (data.user) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(data.user));
+      if (data.user) {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify({ ...data.user, password }));
+      }
       await enterApp();
     }
 
@@ -2002,18 +2030,24 @@
         return showNotice('Verification code does not match.');
       }
 
+      const cachedUser = getCachedUser();
+      const cachedBalance = Number((cachedUser && cachedUser.balance) ?? latestBalance ?? 0) || 0;
+
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-lang': getLang() },
-        body: JSON.stringify({ phone, password, invite_code })
+        body: JSON.stringify({ phone, password, invite_code, cachedBalance })
       });
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Registration failed');
       if (!localStorage.getItem(FIRST_ACCOUNT_KEY)) {
         localStorage.setItem(FIRST_ACCOUNT_KEY, phone);
       }
+      localStorage.setItem(LAST_PASS_KEY, password);
       setToken(data.token);
-      if (data.user) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(data.user));
+      if (data.user) {
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify({ ...data.user, password }));
+      }
       await enterApp();
     }
 
@@ -2101,16 +2135,20 @@
       const endpoint = passwordMode === 'withdraw' ? '/api/change-withdraw-password' : '/api/change-login-password';
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + getToken(),
-          'x-lang': getLang()
-        },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ oldPassword, newPassword })
       });
 
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Failed to change password');
+
+      if (passwordMode === 'login') {
+        localStorage.setItem(LAST_PASS_KEY, newPassword);
+        const cached = getCachedUser();
+        if (cached) {
+          localStorage.setItem(USER_CACHE_KEY, JSON.stringify({ ...cached, password: newPassword }));
+        }
+      }
 
       closePasswordModal();
       showNotice(data.message || 'Password updated successfully');
@@ -2225,11 +2263,7 @@
 
       const res = await fetch('/api/play', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + getToken(),
-          'x-lang': getLang()
-        },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           symbol: selectedPair.symbol,
           side,
@@ -2308,22 +2342,26 @@
       const currentToken = getToken();
       if (!currentToken) return;
 
-      try {
-        const cachedRaw = localStorage.getItem(USER_CACHE_KEY);
-        if (cachedRaw) {
-          applyUserProfileToDom(JSON.parse(cachedRaw), []);
-        }
-      } catch (_) {}
+      const cachedUser = getCachedUser();
+      if (cachedUser) {
+        applyUserProfileToDom(cachedUser, []);
+      }
 
       try {
         const res = await fetch('/api/me', {
-          headers: { 'Authorization': 'Bearer ' + currentToken, 'x-lang': getLang() }
+          headers: getAuthHeaders()
         });
         const data = await res.json();
         if (!res.ok || !data.user) return;
 
-        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(data.user));
-        applyUserProfileToDom(data.user, data.orders || []);
+        if (data.token) setToken(data.token);
+        const mergedUser = {
+          ...(cachedUser || {}),
+          ...data.user,
+          password: (cachedUser && cachedUser.password) || localStorage.getItem(LAST_PASS_KEY) || ''
+        };
+        localStorage.setItem(USER_CACHE_KEY, JSON.stringify(mergedUser));
+        applyUserProfileToDom(mergedUser, data.orders || []);
         translateAll(getLang());
       } catch (_) {}
     }
