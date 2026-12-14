@@ -29,6 +29,21 @@ const DURATION_CONFIG = {
   2592000: { seconds: 2592000, profitRate: 1.00, label: '1M (+100%)' }
 };
 
+function roundMoney(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 0;
+  return Number(num.toFixed(2));
+}
+
+function nextNumericId(list) {
+  if (!Array.isArray(list) || list.length === 0) return 1;
+  const maxId = list.reduce((max, item) => {
+    const idNum = Number(item && item.id);
+    return Number.isFinite(idNum) && idNum > max ? idNum : max;
+  }, 0);
+  return maxId + 1;
+}
+
 function calcProfitRateBySeconds(sec) {
   const s = Number(sec) || 30;
   if (s <= 30) return 0.10;
@@ -102,17 +117,29 @@ function readDb() {
 
 function writeDb(db) {
   ensureDb();
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+  const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
+  fs.renameSync(tmpFile, DB_FILE);
+}
+
+function findUserByAccount(db, account) {
+  const target = String(account || '').trim().toLowerCase();
+  if (!target) return null;
+  return db.users.find(u => String(u.phone || '').trim().toLowerCase() === target) || null;
 }
 
 function syncUserToAgent(db, user) {
-  const userOrders = db.orders.filter(o => o.phone === user.phone);
-  const pendingAmount = Number(
+  if (!user) return;
+  const phoneKey = String(user.phone || '').trim().toLowerCase();
+  const userOrders = db.orders.filter(o => String(o.phone || '').trim().toLowerCase() === phoneKey);
+  const pendingAmount = roundMoney(
     userOrders
       .filter(o => o.status === 'pending')
       .reduce((sum, o) => sum + Number(o.amount || 0), 0)
-      .toFixed(2)
   );
+  user.balance = roundMoney(user.balance);
+  user.total_earning = roundMoney(user.total_earning);
+  user.today_earning = roundMoney(user.today_earning);
   user.pending_amount = pendingAmount;
   user.can_play = user.can_play === undefined ? true : Boolean(user.can_play);
   user.agent_visible = true;
@@ -120,30 +147,101 @@ function syncUserToAgent(db, user) {
 }
 
 function createToken(db, phone) {
-  const existing = db.tokens.find(t => t.phone === phone);
+  const cleanPhone = String(phone || '').trim();
+  const now = Date.now();
+  const expiresAt = now + 365 * 24 * 60 * 60 * 1000;
+  const existing = db.tokens.find(
+    t => String(t.phone || '').trim().toLowerCase() === cleanPhone.toLowerCase()
+  );
+
   if (existing) {
+    existing.phone = cleanPhone;
     existing.persistent = true;
-    existing.updated_at = Date.now();
+    existing.expires_at = expiresAt;
+    existing.updated_at = now;
     return existing.token;
   }
-  const token = 'tok_' + Buffer.from(`${phone}:${Date.now()}`).toString('base64');
+
+  const token = 'tok_' + Buffer.from(`${cleanPhone}:${now}:${Math.random().toString(36).slice(2, 8)}`).toString('base64');
   db.tokens.push({
     token,
-    phone,
+    phone: cleanPhone,
     persistent: true,
-    created_at: Date.now(),
-    updated_at: Date.now()
+    expires_at: expiresAt,
+    created_at: now,
+    updated_at: now
   });
   return token;
 }
 
-function getUserByToken(db, req) {
+function ensureUserRecord(db, phone, password = 'password123', inviteCode = '8834', fallbackBalance = 0) {
+  const cleanPhone = String(phone || '').trim();
+  if (!cleanPhone) return null;
+
+  const fallbackNum = roundMoney(fallbackBalance);
+  let user = findUserByAccount(db, cleanPhone);
+
+  if (!user) {
+    user = {
+      id: nextNumericId(db.users),
+      phone: cleanPhone,
+      password: String(password || 'password123'),
+      invite_code: String(inviteCode || '8834'),
+      withdraw_password: String(password || 'password123'),
+      balance: fallbackNum,
+      total_earning: 0.0,
+      today_earning: 0.0,
+      pending_amount: 0.0,
+      credit: 100,
+      can_play: true,
+      agent_visible: true,
+      created_at: new Date().toISOString(),
+      last_active_at: new Date().toISOString()
+    };
+    db.users.push(user);
+  } else {
+    user.can_play = user.can_play === undefined ? true : Boolean(user.can_play);
+    if (roundMoney(user.balance) <= 0 && fallbackNum > 0) {
+      user.balance = fallbackNum;
+    }
+  }
+
+  return user;
+}
+
+function getUserByToken(db, req, allowRecover = true) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (!token) return null;
-  const tokRec = db.tokens.find(t => t.token === token);
-  if (!tokRec) return null;
-  return db.users.find(u => u.phone === tokRec.phone) || null;
+
+  if (token) {
+    const tokRec = db.tokens.find(t => t.token === token);
+    if (tokRec) {
+      tokRec.persistent = true;
+      tokRec.expires_at = Date.now() + 365 * 24 * 60 * 60 * 1000;
+      tokRec.updated_at = Date.now();
+      const found = findUserByAccount(db, tokRec.phone);
+      if (found) {
+        if (found.can_play === undefined) found.can_play = true;
+        return found;
+      }
+    }
+  }
+
+  if (!allowRecover) return null;
+
+  const hdrAcc = String(req.headers['x-account'] || '').trim();
+  const hdrPass = String(req.headers['x-password'] || '').trim();
+  const hdrBal = roundMoney(req.headers['x-cached-balance'] || 0);
+
+  if (hdrAcc) {
+    const recovered = ensureUserRecord(db, hdrAcc, hdrPass || 'password123', '8834', hdrBal);
+    if (recovered) {
+      createToken(db, recovered.phone);
+      return recovered;
+    }
+  }
+
+  return null;
 }
 
 function settleExpiredOrders(db) {
@@ -153,18 +251,18 @@ function settleExpiredOrders(db) {
   for (const order of db.orders) {
     if (order.status === 'pending' && now >= Number(order.settle_at || 0)) {
       const outcome = order.outcome === 'loss' ? 'loss' : 'win';
-      const amt = Number(order.amount || 0);
+      const amt = roundMoney(order.amount || 0);
       const rate = Number(order.profit_rate ?? 0.10);
-      const user = db.users.find(u => u.phone === order.phone);
+      const user = findUserByAccount(db, order.phone);
 
       if (outcome === 'win') {
-        const profit = Number((amt * rate).toFixed(2));
+        const profit = roundMoney(amt * rate);
         order.status = 'settled_win';
         order.profit = profit;
         if (user) {
-          user.balance = Number((Number(user.balance || 0) + amt + profit).toFixed(2));
-          user.total_earning = Number((Number(user.total_earning || 0) + profit).toFixed(2));
-          user.today_earning = Number((Number(user.today_earning || 0) + profit).toFixed(2));
+          user.balance = roundMoney(roundMoney(user.balance) + amt + profit);
+          user.total_earning = roundMoney(roundMoney(user.total_earning) + profit);
+          user.today_earning = roundMoney(roundMoney(user.today_earning) + profit);
         }
       } else {
         order.status = 'settled_loss';
@@ -189,7 +287,7 @@ setInterval(() => {
 }, 2000);
 
 app.post('/api/register', (req, res) => {
-  const { phone, password, invite_code } = req.body || {};
+  const { phone, password, invite_code, cachedBalance } = req.body || {};
   const cleanPhone = String(phone || '').trim();
   if (!cleanPhone || !password || String(password).length < 6) {
     return res.status(400).json({ error: 'Invalid account or password (min 6 chars).' });
@@ -198,28 +296,20 @@ app.post('/api/register', (req, res) => {
   const db = readDb();
   settleExpiredOrders(db);
 
-  if (db.users.some(u => u.phone === cleanPhone)) {
-    return res.status(400).json({ error: 'Account already exists.' });
+  const fallbackBal = roundMoney(cachedBalance || 0);
+  const existing = findUserByAccount(db, cleanPhone);
+  if (existing) {
+    existing.can_play = true;
+    if (roundMoney(existing.balance) <= 0 && fallbackBal > 0) {
+      existing.balance = fallbackBal;
+    }
+    const token = createToken(db, existing.phone);
+    syncUserToAgent(db, existing);
+    writeDb(db);
+    return res.json({ token, user: existing });
   }
 
-  const user = {
-    id: db.users.length + 1,
-    phone: cleanPhone,
-    password: String(password),
-    invite_code: String(invite_code || '8834'),
-    withdraw_password: String(password),
-    balance: 0.0,
-    total_earning: 0.0,
-    today_earning: 0.0,
-    pending_amount: 0.0,
-    credit: 100,
-    can_play: true,
-    agent_visible: true,
-    created_at: new Date().toISOString(),
-    last_active_at: new Date().toISOString()
-  };
-
-  db.users.push(user);
+  const user = ensureUserRecord(db, cleanPhone, String(password), String(invite_code || '8834'), fallbackBal);
   const token = createToken(db, user.phone);
   syncUserToAgent(db, user);
   writeDb(db);
@@ -228,7 +318,7 @@ app.post('/api/register', (req, res) => {
 });
 
 app.post('/api/login', (req, res) => {
-  const { phone, identifier, password } = req.body || {};
+  const { phone, identifier, password, cachedBalance } = req.body || {};
   const cleanPhone = String(phone || identifier || '').trim();
   if (!cleanPhone || !password) {
     return res.status(400).json({ error: 'Please enter account and password.' });
@@ -237,27 +327,19 @@ app.post('/api/login', (req, res) => {
   const db = readDb();
   settleExpiredOrders(db);
 
-  let user = db.users.find(u => u.phone === cleanPhone);
-  if (!user) {
-    user = {
-      id: db.users.length + 1,
-      phone: cleanPhone,
-      password: String(password),
-      invite_code: '8834',
-      withdraw_password: String(password),
-      balance: 0.0,
-      total_earning: 0.0,
-      today_earning: 0.0,
-      pending_amount: 0.0,
-      credit: 100,
-      can_play: true,
-      agent_visible: true,
-      created_at: new Date().toISOString(),
-      last_active_at: new Date().toISOString()
-    };
-    db.users.push(user);
-  } else if (user.password !== String(password)) {
+  const fallbackBal = roundMoney(cachedBalance || 0);
+  const existing = findUserByAccount(db, cleanPhone);
+
+  if (existing && existing.password && existing.password !== String(password)) {
     return res.status(401).json({ error: 'Incorrect password.' });
+  }
+
+  const user = ensureUserRecord(db, cleanPhone, String(password), '8834', fallbackBal);
+  if (!user.password) {
+    user.password = String(password);
+  }
+  if (user.can_play === undefined) {
+    user.can_play = true;
   }
 
   const token = createToken(db, user.phone);
@@ -270,18 +352,22 @@ app.post('/api/login', (req, res) => {
 app.get('/api/me', (req, res) => {
   const db = readDb();
   settleExpiredOrders(db);
-  const user = getUserByToken(db, req);
+  const user = getUserByToken(db, req, true);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+  const token = createToken(db, user.phone);
   syncUserToAgent(db, user);
   writeDb(db);
-  const userOrders = db.orders.filter(o => o.phone === user.phone);
-  return res.json({ user, orders: userOrders });
+
+  const phoneKey = String(user.phone || '').trim().toLowerCase();
+  const userOrders = db.orders.filter(o => String(o.phone || '').trim().toLowerCase() === phoneKey);
+  return res.json({ token, user, orders: userOrders });
 });
 
 app.post('/api/play', (req, res) => {
   const db = readDb();
   settleExpiredOrders(db);
-  const user = getUserByToken(db, req);
+  const user = getUserByToken(db, req, true);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
   if (user.can_play === false) {
@@ -289,8 +375,10 @@ app.post('/api/play', (req, res) => {
   }
 
   const { symbol, side, amount, duration, profitRate, timeframe, entryPrice } = req.body || {};
-  const numAmount = Number(amount);
-  if (!numAmount || numAmount <= 0 || numAmount > Number(user.balance || 0)) {
+  const numAmount = roundMoney(amount);
+  const currentBal = roundMoney(user.balance);
+
+  if (!numAmount || numAmount <= 0 || numAmount > currentBal) {
     return res.status(400).json({ error: 'Insufficient or invalid amount.' });
   }
 
@@ -298,9 +386,9 @@ app.post('/api/play', (req, res) => {
   const settleMs = resolved.seconds * 1000;
   const pct = Math.round(resolved.profitRate * 100);
 
-  user.balance = Number((Number(user.balance || 0) - numAmount).toFixed(2));
+  user.balance = roundMoney(currentBal - numAmount);
   const order = {
-    id: db.orders.length + 1,
+    id: nextNumericId(db.orders),
     phone: user.phone,
     symbol: symbol || 'BTC/USDT',
     side: side === 'sell' ? 'sell' : 'buy',
@@ -329,17 +417,17 @@ app.post('/api/play', (req, res) => {
 app.post('/api/deposits', (req, res) => {
   const db = readDb();
   settleExpiredOrders(db);
-  const user = getUserByToken(db, req);
+  const user = getUserByToken(db, req, true);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
   const { coin, network, address, amount, tx_hash } = req.body || {};
-  const numAmount = Number(amount);
+  const numAmount = roundMoney(amount);
   if (!numAmount || numAmount <= 0) {
     return res.status(400).json({ error: 'Invalid deposit amount.' });
   }
 
   db.deposits.push({
-    id: db.deposits.length + 1,
+    id: nextNumericId(db.deposits),
     user_id: user.id,
     phone: user.phone,
     coin,
@@ -358,7 +446,7 @@ app.post('/api/deposits', (req, res) => {
 
 app.post('/api/change-login-password', (req, res) => {
   const db = readDb();
-  const user = getUserByToken(db, req);
+  const user = getUserByToken(db, req, true);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
   const { oldPassword, newPassword } = req.body || {};
   if (user.password !== String(oldPassword || '')) {
@@ -375,7 +463,7 @@ app.post('/api/change-login-password', (req, res) => {
 
 app.post('/api/change-withdraw-password', (req, res) => {
   const db = readDb();
-  const user = getUserByToken(db, req);
+  const user = getUserByToken(db, req, true);
   if (!user) return res.status(401).json({ error: 'Unauthorized' });
   const { oldPassword, newPassword } = req.body || {};
   if (user.withdraw_password !== String(oldPassword || '')) {
@@ -397,16 +485,17 @@ app.get('/api/agent/users', (req, res) => {
 
   const agentUsers = db.users.map((u, idx) => {
     const uid = u.id ?? (idx + 1);
-    const userOrders = db.orders.filter(o => o.phone === u.phone);
-    const userDeposits = db.deposits.filter(d => d.phone === u.phone);
+    const phoneKey = String(u.phone || '').trim().toLowerCase();
+    const userOrders = db.orders.filter(o => String(o.phone || '').trim().toLowerCase() === phoneKey);
+    const userDeposits = db.deposits.filter(d => String(d.phone || '').trim().toLowerCase() === phoneKey);
     return {
       id: uid,
       phone: u.phone,
       invite_code: u.invite_code || '8834',
-      balance: Number(u.balance || 0),
-      pending_amount: Number(u.pending_amount || 0),
-      total_earning: Number(u.total_earning || 0),
-      today_earning: Number(u.today_earning || 0),
+      balance: roundMoney(u.balance || 0),
+      pending_amount: roundMoney(u.pending_amount || 0),
+      total_earning: roundMoney(u.total_earning || 0),
+      today_earning: roundMoney(u.today_earning || 0),
       credit: u.credit ?? 100,
       can_play: u.can_play === undefined ? true : Boolean(u.can_play),
       orders_count: userOrders.length,
@@ -431,18 +520,18 @@ app.post('/api/agent/adjust-balance', (req, res) => {
 
   const db = readDb();
   const user = db.users.find(
-    u => String(u.id) === String(userId) || (phone && String(u.phone).toLowerCase() === String(phone).toLowerCase())
+    u => String(u.id) === String(userId) || (phone && String(u.phone || '').trim().toLowerCase() === String(phone).trim().toLowerCase())
   );
   if (!user) return res.status(404).json({ error: 'User not found.' });
 
-  user.balance = Number((Number(user.balance || 0) + numDelta).toFixed(2));
+  user.balance = roundMoney(roundMoney(user.balance || 0) + numDelta);
   syncUserToAgent(db, user);
 
   db.balanceLogs.push({
-    id: db.balanceLogs.length + 1,
+    id: nextNumericId(db.balanceLogs),
     user_id: user.id,
     phone: user.phone,
-    delta: numDelta,
+    delta: roundMoney(numDelta),
     note: note || 'Agent balance adjustment',
     created_at: new Date().toISOString()
   });
@@ -455,7 +544,7 @@ app.post('/api/agent/toggle-play', (req, res) => {
   const { userId, phone, canPlay } = req.body || {};
   const db = readDb();
   const user = db.users.find(
-    u => String(u.id) === String(userId) || (phone && String(u.phone).toLowerCase() === String(phone).toLowerCase())
+    u => String(u.id) === String(userId) || (phone && String(u.phone || '').trim().toLowerCase() === String(phone).trim().toLowerCase())
   );
   if (!user) return res.status(404).json({ error: 'User not found.' });
 
@@ -473,7 +562,7 @@ app.post('/api/agent/reset-password', (req, res) => {
   }
 
   const db = readDb();
-  const user = db.users.find(u => String(u.phone).toLowerCase() === cleanPhone.toLowerCase());
+  const user = findUserByAccount(db, cleanPhone);
   if (!user) return res.status(404).json({ error: 'Account not found.' });
 
   user.password = String(newPassword);
@@ -493,8 +582,9 @@ app.get('/api/agent/lookup', (req, res) => {
   );
   if (!user) return res.status(404).json({ error: 'Account not found.' });
 
+  const phoneKey = String(user.phone || '').trim().toLowerCase();
   const orders = db.orders
-    .filter(o => o.phone === user.phone)
+    .filter(o => String(o.phone || '').trim().toLowerCase() === phoneKey)
     .map(o => ({
       ...o,
       created_at: typeof o.created_at === 'number' ? new Date(o.created_at).toLocaleString() : o.created_at
@@ -521,15 +611,16 @@ app.post('/api/agent/approve-deposit', (req, res) => {
   if (dep.status !== 'pending') return res.status(400).json({ error: 'Deposit already processed.' });
 
   dep.status = 'approved';
-  const user = db.users.find(u => u.phone === dep.phone);
+  const user = findUserByAccount(db, dep.phone);
   if (user) {
-    user.balance = Number((Number(user.balance || 0) + Number(dep.amount || 0)).toFixed(2));
+    const depAmt = roundMoney(dep.amount || 0);
+    user.balance = roundMoney(roundMoney(user.balance || 0) + depAmt);
     syncUserToAgent(db, user);
     db.balanceLogs.push({
-      id: db.balanceLogs.length + 1,
+      id: nextNumericId(db.balanceLogs),
       user_id: user.id,
       phone: user.phone,
-      delta: Number(dep.amount || 0),
+      delta: depAmt,
       note: `Deposit #${dep.id} approved (${dep.coin || ''})`,
       created_at: new Date().toISOString()
     });
