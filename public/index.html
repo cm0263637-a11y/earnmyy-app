@@ -110,7 +110,6 @@
     .close-btn { background: transparent; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; padding: 2px 6px; }
     .close-btn:hover { color: #e2e8f0; }
 
-    /* Clean Full-Screen Trade View with Softened / Dimmed Colors */
     .live-trade-box {
       width: 100%;
       max-width: 560px;
@@ -1141,8 +1140,13 @@
       if (s <= 900) return 0.35;
       if (s <= 1800) return 0.45;
       if (s <= 3600) return 0.55;
+      if (s <= 7200) return 0.62;
       if (s <= 14400) return 0.70;
+      if (s <= 21600) return 0.75;
+      if (s <= 28800) return 0.78;
+      if (s <= 43200) return 0.80;
       if (s <= 86400) return 0.85;
+      if (s <= 604800) return 0.90;
       return 1.00;
     }
 
@@ -1158,10 +1162,7 @@
       const baseOptions = [
         { label: formatDurationLabel(selectedDuration), sec: selectedDuration, rate: selectedProfitRate },
         { label: '30s', sec: 30, rate: 0.10 },
-        { label: '60s', sec: 60, rate: 0.15 },
-        { label: '300s', sec: 300, rate: 0.25 },
-        { label: '900s', sec: 900, rate: 0.35 },
-        { label: '3600s', sec: 3600, rate: 0.55 }
+        { label: '60s', sec: 60, rate: 0.15 }
       ];
       const unique = [];
       const seen = new Set();
@@ -1189,7 +1190,7 @@
       const grid = document.getElementById('intervalsChipGrid');
       if (grid) {
         grid.innerHTML = PRESET_INTERVALS.map(iv => {
-          const isAct = selectedTimeframeLabel === iv.label && selectedDuration === iv.sec;
+          const isAct = selectedDuration === iv.sec;
           const pct = Math.round(iv.rate * 100);
           return `<button type="button" class="iv-chip ${isAct ? 'active' : ''}" onclick="chooseIntervalPreset('${iv.label}', ${iv.sec}, ${iv.rate})">${iv.label} (+${pct}%)</button>`;
         }).join('');
@@ -1201,7 +1202,7 @@
           const rate = calcProfitRateBySeconds(sec);
           const pct = Math.round(rate * 100);
           const lbl = `${sec}s`;
-          const isAct = selectedDuration === sec && selectedTimeframeLabel === lbl;
+          const isAct = selectedDuration === sec;
           return `<button type="button" class="iv-chip ${isAct ? 'active' : ''}" style="padding:8px 12px;" onclick="chooseIntervalPreset('${lbl}', ${sec}, ${rate})">${lbl} (+${pct}%)</button>`;
         }).join('');
         customList.innerHTML = `${chipsHtml}<button type="button" class="custom-iv-add" onclick="toggleCustomForm()" title="Add custom interval">+</button>`;
@@ -1245,13 +1246,13 @@
     }
 
     function chooseIntervalPreset(label, sec, rate) {
-      selectedTimeframeLabel = label;
       selectedDuration = Number(sec) || 30;
       selectedProfitRate = Number(rate) || calcProfitRateBySeconds(selectedDuration);
+      selectedTimeframeLabel = label || formatDurationLabel(selectedDuration);
       chartPanOffset = 0;
       scrubInspectIdx = null;
       document.querySelectorAll('#timeframeBar .tf-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tf === label);
+        btn.classList.toggle('active', btn.dataset.tf === selectedTimeframeLabel);
       });
       renderIntervalsPanel();
       renderDurationTierButtons();
@@ -2127,6 +2128,7 @@
       selectedTimeframeLabel = formatDurationLabel(selectedDuration);
       document.querySelectorAll('#durationTierRow .duration-pill').forEach(el => el.classList.remove('active'));
       if (btn) btn.classList.add('active');
+      renderIntervalsPanel();
       updateTradeEstimate();
       if (isTradeModalOpen) {
         renderTradeLivePanel();
@@ -2149,7 +2151,7 @@
       const pct = Math.round(selectedProfitRate * 100);
       const profit = Number((amt * selectedProfitRate).toFixed(2));
       const total = Number((amt + profit).toFixed(2));
-      document.getElementById('tradeDurationText').textContent = `${selectedDuration}s (${selectedTimeframeLabel})`;
+      document.getElementById('tradeDurationText').textContent = `${selectedDuration}s (${formatDurationLabel(selectedDuration)})`;
       document.getElementById('tradeEstProfitLabel').textContent = `Est. Profit (+${pct}%)`;
       document.getElementById('tradeEstProfit').textContent = `+${profit.toFixed(2)} USDT`;
       document.getElementById('tradeEstTotal').textContent = `${total.toFixed(2)} USDT`;
@@ -2218,6 +2220,8 @@
       const st = marketRuntime[selectedPair.symbol];
       const entryPrice = st ? formatPrice(st.currentPrice, st.decimals) : selectedPair.price;
       const pct = Math.round(selectedProfitRate * 100);
+      const activeDuration = Number(selectedDuration) || 30;
+      const activeProfitRate = Number(selectedProfitRate) || calcProfitRateBySeconds(activeDuration);
 
       const res = await fetch('/api/play', {
         method: 'POST',
@@ -2230,8 +2234,8 @@
           symbol: selectedPair.symbol,
           side,
           amount,
-          duration: selectedDuration,
-          profitRate: selectedProfitRate,
+          duration: activeDuration,
+          profitRate: activeProfitRate,
           timeframe: selectedTimeframeLabel,
           entryPrice
         })
@@ -2239,9 +2243,9 @@
       const data = await res.json();
       if (!res.ok) return showNotice(data.error || 'Order failed');
       closeTradeModal();
-      showNotice(data.message || `Order placed (${selectedDuration}s • +${pct}%, entry ${entryPrice})! Settling...`);
+      showNotice(data.message || `Order placed (${activeDuration}s, +${pct}%)! Settling in ${activeDuration} seconds.`);
       await fetchMe();
-      setTimeout(fetchMe, Math.min(selectedDuration * 1000 + 1000, 35000));
+      setTimeout(fetchMe, Math.min(activeDuration * 1000 + 1000, 35000));
     }
 
     function openAuthFormModal(title) {
