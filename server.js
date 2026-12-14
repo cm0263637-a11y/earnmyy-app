@@ -12,8 +12,60 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const DURATION_CONFIG = {
-  30: { seconds: 30, profitRate: 0.10, label: '30s (+10%)' }
+  30: { seconds: 30, profitRate: 0.10, label: '30s (+10%)' },
+  60: { seconds: 60, profitRate: 0.15, label: '1m (+15%)' },
+  180: { seconds: 180, profitRate: 0.20, label: '3m (+20%)' },
+  300: { seconds: 300, profitRate: 0.25, label: '5m (+25%)' },
+  900: { seconds: 900, profitRate: 0.35, label: '15m (+35%)' },
+  1800: { seconds: 1800, profitRate: 0.45, label: '30m (+45%)' },
+  3600: { seconds: 3600, profitRate: 0.55, label: '1h (+55%)' },
+  7200: { seconds: 7200, profitRate: 0.62, label: '2h (+62%)' },
+  14400: { seconds: 14400, profitRate: 0.70, label: '4h (+70%)' },
+  21600: { seconds: 21600, profitRate: 0.75, label: '6h (+75%)' },
+  28800: { seconds: 28800, profitRate: 0.78, label: '8h (+78%)' },
+  43200: { seconds: 43200, profitRate: 0.80, label: '12h (+80%)' },
+  86400: { seconds: 86400, profitRate: 0.85, label: '1D (+85%)' },
+  604800: { seconds: 604800, profitRate: 0.90, label: '1w (+90%)' },
+  2592000: { seconds: 2592000, profitRate: 1.00, label: '1M (+100%)' }
 };
+
+function calcProfitRateBySeconds(sec) {
+  const s = Number(sec) || 30;
+  if (s <= 30) return 0.10;
+  if (s <= 60) return 0.15;
+  if (s <= 180) return 0.20;
+  if (s <= 300) return 0.25;
+  if (s <= 900) return 0.35;
+  if (s <= 1800) return 0.45;
+  if (s <= 3600) return 0.55;
+  if (s <= 7200) return 0.62;
+  if (s <= 14400) return 0.70;
+  if (s <= 21600) return 0.75;
+  if (s <= 28800) return 0.78;
+  if (s <= 43200) return 0.80;
+  if (s <= 86400) return 0.85;
+  if (s <= 604800) return 0.90;
+  return 1.00;
+}
+
+function resolvePlayDurationAndRate(rawDuration, rawProfitRate) {
+  const secNum = Math.floor(Number(rawDuration));
+  const seconds = Number.isFinite(secNum) && secNum >= 5 && secNum <= 2592000 ? secNum : 30;
+
+  if (DURATION_CONFIG[seconds]) {
+    return {
+      seconds,
+      profitRate: DURATION_CONFIG[seconds].profitRate
+    };
+  }
+
+  const reqRate = Number(rawProfitRate);
+  const profitRate = Number.isFinite(reqRate) && reqRate > 0 && reqRate <= 2
+    ? Number(reqRate.toFixed(4))
+    : calcProfitRateBySeconds(seconds);
+
+  return { seconds, profitRate };
+}
 
 function ensureDb() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -236,14 +288,15 @@ app.post('/api/play', (req, res) => {
     return res.status(403).json({ error: 'Playing is currently frozen for this account.' });
   }
 
-  const { symbol, side, amount, duration } = req.body || {};
+  const { symbol, side, amount, duration, profitRate, timeframe, entryPrice } = req.body || {};
   const numAmount = Number(amount);
   if (!numAmount || numAmount <= 0 || numAmount > Number(user.balance || 0)) {
     return res.status(400).json({ error: 'Insufficient or invalid amount.' });
   }
 
-  const cfg = DURATION_CONFIG[Number(duration)] || DURATION_CONFIG[30];
-  const settleMs = cfg.seconds * 1000;
+  const resolved = resolvePlayDurationAndRate(duration, profitRate);
+  const settleMs = resolved.seconds * 1000;
+  const pct = Math.round(resolved.profitRate * 100);
 
   user.balance = Number((Number(user.balance || 0) - numAmount).toFixed(2));
   const order = {
@@ -254,8 +307,10 @@ app.post('/api/play', (req, res) => {
     direction: side === 'sell' ? 'Down' : 'Up',
     amount: numAmount,
     profit: 0,
-    duration: cfg.seconds,
-    profit_rate: cfg.profitRate,
+    duration: resolved.seconds,
+    profit_rate: resolved.profitRate,
+    timeframe: timeframe || `${resolved.seconds}s`,
+    entry_price: entryPrice || null,
     outcome: 'win',
     status: 'pending',
     created_at: Date.now(),
@@ -266,7 +321,7 @@ app.post('/api/play', (req, res) => {
   writeDb(db);
 
   return res.json({
-    message: `Order placed (${cfg.seconds}s, +${Math.round(cfg.profitRate * 100)}%)! Settling in ${cfg.seconds} seconds.`,
+    message: `Order placed (${resolved.seconds}s, +${pct}%)! Settling in ${resolved.seconds} seconds.`,
     order
   });
 });
